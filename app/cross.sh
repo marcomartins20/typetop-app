@@ -36,7 +36,8 @@ sudo mount -t hfsplus -o loop,ro readback.hfs disk
 test "$(readlink disk/Applications)" = /Applications
 diff -qr --no-dereference typetop.app disk/typetop.app
 test -x disk/typetop.app/Contents/MacOS/Electron
-./rcodesign verify disk/typetop.app/Contents/MacOS/Electron
+python3 ../app/check-signatures.py
 sudo umount disk
 sha256sum *.dmg
+
 
