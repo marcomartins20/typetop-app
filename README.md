@@ -13,16 +13,16 @@
 
 **Upgrading from tiptop?** Close the tray app and install this build manually once. Back up your local files first. This build retains the existing Windows profile. Download any online-only fonts before switching.
 
-Type a line of copy once and compare it across your library. Keep the fonts you need active in Windows, group families by project and check for newer styles without changing the version a project already uses. Your local library works offline, with or without an account.
+Type a line of copy once and compare it across your library. Keep the fonts you need active in Windows, group families by project and check for newer styles without changing the version a project already uses. Your local library works offline, without an account.
 
-**[Download typetop 0.6.0](https://github.com/marcomartins20/typetop-app/releases/download/v0.6.0/typetop-0.6.0-setup.exe)** · [Release notes](https://github.com/marcomartins20/typetop-app/releases/tag/v0.6.0) · [SHA-256](SHA256SUMS.txt)
+**[Download typetop 0.6.1](https://github.com/marcomartins20/typetop-app/releases/download/v0.6.1/typetop-0.6.1-setup.exe)** · [Release notes](https://github.com/marcomartins20/typetop-app/releases/tag/v0.6.1) · [SHA-256](SHA256SUMS.txt)
 
 [![The typetop library previews Letters from Lisbon in several typefaces](screenshots/library.png)](screenshots/library.png)
 
-## What’s new in 0.6.0
+## What’s new in 0.6.1
 
 - Organize your fonts locally and choose a backup folder on your PC, OneDrive, Dropbox or Google Drive.
-- Sign in with Google to view your account and plan. All accounts use the same installer and backup options.
+- Google sign-in and account services have been removed. The Sign in button is disabled. Local libraries and folder backups keep working.
 - Check for signed Windows updates without signing in to GitHub.
 - Upgrade from tiptop by closing it in the tray and running this installer once. Keep a copy of your fonts before upgrading. Existing Windows profiles and local libraries are preserved.
 
@@ -70,24 +70,21 @@ The updater verifies the signed manifest and the installer’s SHA-256 digest. T
 
 ## Your library and privacy
 
-Google sign-in is optional. For backups, choose a folder under **Settings → Cloud sync**. You can use a folder that OneDrive, Dropbox or Google Drive already syncs. Only back up files you have permission to store.
+For backups, choose a folder under **Settings → Cloud sync**. You can use a folder that OneDrive, Dropbox or Google Drive already syncs. Only back up files you have permission to store.
 
 | Action | What changes |
 | --- | --- |
-| Sign out | Removes the saved session from this PC. Your local library stays available. |
-| Reset preferences | Restores defaults and turns off startup with Windows. Your library, account and sync settings stay in place. |
+| Reset preferences | Restores defaults and turns off startup with Windows. Your library and sync settings stay in place. |
 | Delete the local database | Removes local library data, credentials and font registrations for this Windows user. External originals and remote backups remain. |
 | Delete everywhere | Review the confirmation carefully. It can include watched originals and connected backups. |
 | Uninstall | Keeps the library by default. You can choose to remove local data during uninstall. |
 
 <details>
-<summary><strong>Account and reset screens</strong></summary>
+<summary><strong>Reset options</strong></summary>
 
-| Sign in or continue as a guest | Review local reset options |
-| --- | --- |
-| [![Optional Google sign-in](screenshots/account.png)](screenshots/account.png) | [![Reset preferences or delete the local database](screenshots/reset.png)](screenshots/reset.png) |
+[![Reset preferences or delete the local database](screenshots/reset.png)](screenshots/reset.png)
 
-To start over, back up local-only files and close apps using your fonts. Open **Settings → Privacy & terms → Advanced → Review reset**. Select **Delete the entire local database and sign out** only if you want an empty library. Type `RESET` and confirm.
+To start over, back up local-only files and close apps using your fonts. Open **Settings → Privacy & terms → Advanced → Review reset**. Select **Delete the entire local database** only if you want an empty library. Type `RESET` and confirm.
 
 </details>
 
@@ -99,4 +96,4 @@ A library in *tip-top shape* makes it easy to find the right font when you reope
 
 [Report an issue](https://github.com/marcomartins20/typetop-app/issues) with your typetop version, Windows version and steps to reproduce it. Please leave out private paths, credentials and font files.
 
-*Screenshots show the 0.6.0 interface with a demonstration library and sample data. The example fonts are not bundled with the installer.*
+*Screenshots show the 0.6.1 interface with a demonstration library and sample data. The example fonts are not bundled with the installer.*

@@ -103,12 +103,6 @@ async function status() {
   const next = (await call("prefs")) || {};
   if (request !== prefsRequest) return;
   prefs = next;
-  const user=next.account;
-  const profile=$("#userProfile");
-  profile.hidden=!user?.signedIn;
-  profile.querySelector("span").textContent=user?.signedIn ? user.displayName || user.email?.split("@")[0] || "My account" : "";
-  profile.querySelector("b").hidden=!isPro(user);
-  profile.onclick=()=>accountPage("manage");
   $("#version").textContent = prefs.version ? "v" + prefs.version : "";
   updateStatus(prefs.notice);
   for (const key of ["websiteSearch", "catalogSearch"])
@@ -232,212 +226,17 @@ async function showLegal(key) {
   content.focus({ preventScroll: true });
 }
 $("#closeLegal").onclick = () => $("#legal").close();
-function legalLinks(parent) {
-  const row = el(parent, "div");
-  row.className = "legal-links";
-  btn(row, "Terms of Use", () => showLegal("terms"));
-  btn(row, "Privacy Policy", () => showLegal("privacy"));
-}
-function isPro(a) {
-  return a?.signedIn && a.status==="active" && (a.plan==="lifetime" ||
-    (a.plan==="premium" && Date.parse(a.expires)>Date.now()));
-}
-function accountPrivacy(account) {
-  const box=popup("Personal data");
-  el(box,"h3","Profile");
-  el(box,"p","typetop stores your email, Google identity, optional display name and account status. Clear the name without deleting the account.");
-  const clear=btn(box,"Clear display name",async()=>{
-    clear.disabled=true;
-    const r=await call("account","name","");
-    if(r.error) throw Error(r.error);
-    await status();
-    accountPage("manage");
-    toast("Display name removed");
-  });
-  clear.disabled=!account.displayName;
-  el(box,"h3","Google connection");
-  el(box,"p","Google is the only sign-in method in typetop. Sign out and open Google Connections to revoke access. This keeps your typetop account. Signing in again may reconnect Google.");
-  btn(box,"Unlink Google…",async()=>{
-    const c=popup("Unlink Google");
-    el(c,"p","Sign out of typetop on this PC, then choose the typetop connection and remove access in Google. This does not delete your Google account.");
-    btn(c,"Cancel",()=>accountPrivacy(account));
-    btn(c,"Sign out and open Google",async()=>{
-      const r=await call("account","logout");
-      if(r.error) throw Error(r.error);
-      $("dialog").close();
-      await status(); await update();
-      await call("account","googleConnections");
-    });
-  });
-  el(box,"h3","Local data");
-  btn(box,"Review local reset…",()=>settings("Privacy & terms"));
-  el(box,"h3","Delete account");
-  el(box,"p","Permanently remove your typetop sign-in, profile, plan and membership. Local files, Google account, external backups stay intact.");
-  btn(box,"Delete account…",()=>{
-    const c=popup("Permanently delete your account?");
-    el(c,"p","This permanently deletes "+account.email+" from typetop, including membership and plan. This cannot be undone. Your local library and separate backups remain.");
-    el(c,"p","Sign in within the last 10 minutes and type DELETE MY ACCOUNT to confirm.");
-    const input=el(c,"input");
-    input.setAttribute("aria-label","Type DELETE MY ACCOUNT");
-    const note=el(c,"p");note.setAttribute("role","status");
-    const cancel=btn(c,"Cancel",()=>accountPrivacy(account));
-    const del=btn(c,"Delete account permanently",async()=>{
-      if(input.value!=="DELETE MY ACCOUNT")return;
-      del.disabled=input.disabled=cancel.disabled=true;
-      note.textContent="Deleting account…";
-      try {
-        const r=await call("account","delete",input.value);
-        if(!r.deleted){note.textContent=r.error||"Deletion could not be verified.";return;}
-        $("dialog").close();
-        await status();await update();toast("typetop account deleted");
-      } finally {del.disabled=input.disabled=cancel.disabled=false;}
-    });
-    del.className="danger";del.disabled=true;
-    input.oninput=()=>{del.disabled=input.value!=="DELETE MY ACCOUNT";};
-    cancel.focus();
-  }).className="danger";
-  btn(box,"Back",()=>accountPage("manage"));
-}
-function accountPage(mode = "login") {
-  const account = prefs.account || {};
-  const c = popup(mode === "manage" ? "typetop account" : "Sign in to typetop");
-  const logo=document.createElement("img");logo.src="tiptop.svg";logo.alt="";logo.className="accountMark";
-  $("#heading").prepend(logo);
-  const box = el(c, "div");
-  box.className = "account-panel";
-  const back = () => settings("General");
-  const notice = el(box, "p");
-  notice.setAttribute("role", "status");
-  function info(text) {
-    notice.textContent = text;
-  }
-  async function submit(action) {
-    if (box.ariaBusy === "true") return;
-    box.ariaBusy = "true";
-    const controls = box.querySelectorAll("button");
-    controls.forEach((x) => (x.disabled = true));
-    let cancel;
-    const stop = () => call("account", "cancel").catch(() => {});
-    if (action === "google") {
-      info(
-        "Finish signing in with Google in your browser. This window will update automatically.",
-      );
-      cancel = btn(box, "Cancel", stop);
-      $("dialog").addEventListener("close", stop, { once: true });
-    } else info(action === "logout" ? "Signing out…" : "Checking account…");
-    try {
-      const result = await call("account", action);
-      if (result.cancelled) {
-        info("Sign-in cancelled.");
-        return;
-      }
-      if (!box.isConnected || !$("dialog").open) return;
-      if (result.error) {
-        if (result.saved && mode !== "manage") {
-          await status();
-          accountPage("manage");
-          toast(result.error);
-        } else info(result.error);
-        return;
-      }
-      await update();
-      if (!box.isConnected || !$("dialog").open) return;
-      await back();
-      toast(
-        action === "logout"
-          ? result.offline
-            ? "Signed out on this PC. Could not revoke the server session."
-            : "Signed out on this PC."
-          : result.signedIn
-            ? result.status === "suspended"
-              ? "Account suspended. Local features are still available."
-              : "Account verified."
-            : "Sign in again.",
-      );
-    } finally {
-      cancel?.remove();
-      $("dialog").removeEventListener("close", stop);
-      controls.forEach((x) => (x.disabled = false));
-      box.ariaBusy = "false";
-    }
-  }
-  if (mode === "manage") {
-    const identity=el(box,"div");identity.className="accountIdentity";
-    const title=el(identity,"strong",account.displayName || account.email || "Saved session");
-    if(isPro(account)) el(title,"b","PRO").className="accountPro";
-    if(account.displayName) el(identity,"small",account.email);
-    el(identity,"small",accountLabel(account));
-    if(account.signedIn) {
-      const label=el(box,"label","Display name");
-      label.htmlFor="displayName";
-      const row=el(box,"div");row.className="actions editLine";
-      const input=el(row,"input");input.id="displayName";input.maxLength=48;input.value=account.displayName||"";
-      input.placeholder="Your name";
-      const save=btn(row,"Save",async()=>{
-        save.disabled=true;
-        try {
-          const r=await call("account","name",input.value.trim());
-          if(r.error){info(r.error);return;}
-          await status(); accountPage("manage");toast("Display name saved");
-        } finally {save.disabled=false;}
-      });
-      btn(box,"Personal data & account deletion",()=>accountPrivacy(account));
-    }
-    if (account.expires)
-      el(
-        box,
-        "p",
-        "Premium until " +
-          new Date(account.expires).toLocaleDateString("en-US"),
-      );
-    el(
-      box,
-      "p",
-      "Your local fonts stay on this Windows profile when you sign out.",
-    );
-    box.append(notice);
-    btn(box, "Refresh account", () => submit("check")).className = "primary";
-    btn(box, "Sign out", () => submit("logout"));
-    btn(box, "Back", back);
-    legalLinks(box);
-    return;
-  }
-  el(
-    box,
-    "p",
-    "Google shares your email and basic profile with Supabase to sign you in. Your fonts stay on this PC unless you enable a backup.",
-  );
-  legalLinks(box);
-  const primary = btn(box, "Continue with Google", () => submit("google"));
-  primary.className = "google-login";
-  providerMark(primary, "google");
-  btn(box, "Continue as guest", () => $("dialog").close()).className = "guest-login";
-  box.append(notice);
-  primary.focus();
-}
-function accountLabel(a) {
-  if (!a?.enabled)
-    return "Account services are not configured. Local features are available.";
-  if (a.status === "suspended") return "Suspended · Local access only";
-  if (a.signedIn)
-    return a.role === "owner"
-      ? "Owner"
-      : { free: "Free", premium: "Premium", lifetime: "Lifetime" }[a.plan];
-  return a.saved
-    ? "Saved session · Verify your account"
-    : "Optional · Your library stays on this PC.";
-}
 function resetPage() {
   const box = popup("Reset typetop on this PC");
   el(box, "h3", "Reset app preferences");
-  el(box, "p", "Restore default settings and turn off Start with Windows. Keep your library, account and sync settings unless you choose to delete them below.");
+  el(box, "p", "Restore default settings and turn off Start with Windows. Keep your library and sync settings unless you choose to delete them below.");
   const option = el(box, "label");
   option.className = "switch";
-  el(option, "span", "Delete the entire local database and sign out");
+  el(option, "span", "Delete the entire local database");
   const wipe = el(option, "input");
   wipe.type = "checkbox";
   wipe.id = "eraseDatabase";
-  el(box, "p", "Deleting the database permanently removes local fonts, tags, favorites, watched folder settings, catalogs, credentials, logs and caches for this Windows user. It also removes font registrations for this installation.");
+  el(box, "p", "Deleting the database permanently removes local fonts, tags, favorites, watched folder settings, catalogs, logs and caches for this Windows user. It also removes font registrations for this installation.");
   el(box, "p", "External originals, backups and cloud data stay intact. Back up local-only files first.");
   const label = el(box, "label", "Type RESET to continue");
   label.htmlFor = "confirmReset";
@@ -506,19 +305,10 @@ async function settings(tab = "General") {
     return sub;
   }
   if (tab === "General") {
-    const user = prefs.account;
-    const manage = user?.signedIn || user?.saved;
-    const account = setting(
-      user?.displayName || user?.email || "typetop account",
-      accountLabel(user),
-      manage ? "Manage" : "Sign in",
-      () => accountPage(manage ? "manage" : "login"),
-    );
-    account.closest(".setting").classList.add("account");
-    const login = account.closest(".setting").querySelector("button");
-    login.disabled = !user?.enabled;
-    if (manage) ico(login, "E77B");
-    else providerMark(login, "google");
+    const row = setting("typetop account", "Sign-in is unavailable.", "Sign in");
+    const login = row.closest(".setting").querySelector("button");
+    login.disabled = true;
+    login.classList.add("disabled-login");
     el(c, "h3", "Startup and background");
     toggle("login", "Start with Windows");
     toggle(
@@ -639,12 +429,11 @@ async function settings(tab = "General") {
     );
     note.id = "syncResult";
   } else if (tab === "Privacy & terms") {
-    el(c, "h3", "Your library and account");
-    el(c, "p", "You can use typetop without signing in. Both documents are available offline.");
+    el(c, "h3", "Your library");
+    el(c, "p", "Both documents are available offline.");
     setting("Privacy Policy", "Local storage, online services and your choices.", "Read policy", () => showLegal("privacy"));
     setting("Terms of Use", "Using typetop, licensing fonts and managing backups.", "Read terms", () => showLegal("terms"));
     el(c, "h3", "Manage your data");
-    el(c, "p", "Signing out removes the saved session from this PC. It does not erase your account or local fonts. You can choose to remove this user's local data when uninstalling.");
     setting("Cloud sync", "Review backups and watched folders.", "Review", () => settings("Cloud sync"));
     setting("Update checks", "Control automatic checks and installation.", "Review", () => settings("Updates"));
     const advanced = el(c, "details");
@@ -699,7 +488,7 @@ async function settings(tab = "General") {
   }
   const glyphs={"Startup and background":"E7E8","Font activation":"E8D2",
     "About":"E946","Folder backup":"E8B7",
-    "Your library and account":"E77B","Manage your data":"E8F1"};
+    "Your library":"E77B","Manage your data":"E8F1"};
   for(const heading of c.querySelectorAll("h3")) {
     const code=glyphs[heading.textContent];
     if(code) ico(heading,code);

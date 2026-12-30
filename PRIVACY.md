@@ -1,24 +1,14 @@
 # Privacy Policy
 
-typetop — Font Manager · Version 0.6.0 · 30 December 2026
+typetop — Font Manager · Version 0.6.1 · 30 December 2026
 
-You can organize local fonts without an account. Online catalog requests, update checks and backups are separate features. This version does not include advertising or an analytics SDK. We do not sell personal data or use Google account data for advertising or AI training.
+You can organize local fonts without an account. Online catalog requests, update checks and backups are separate features. This version does not include advertising or an analytics SDK. This version has no account service.
 
 ## What stays on this PC
 
 typetop stores your library, font metadata, favorites, collections, folder paths, preferences, imported lists, caches and any downloaded fonts in your Windows profile’s data folder inside the installation directory. The app reads font information from folders you select and checks the Windows font inventory. Watched folders can be scanned while typetop is in the system tray.
 
-Windows maintains font registrations, optional startup entries and shortcuts. Activation can make a font available to other applications using the same Windows account. Someone with access to that Windows profile may be able to read downloaded files, even after you sign out of typetop. Use separate Windows accounts on shared computers.
-
-## Optional Google sign-in
-
-You can set or clear your optional display name under My account. Supabase stores it on your user profile. This name does not determine your access level.
-
-When you select Continue with Google, your browser connects to Google and Supabase. Google provides a unique account identifier, verified email and basic profile information that may include a display name and profile picture. Supabase processes these details, session identifiers, sign-in times and technical information such as IP addresses and browser details. The account database is hosted in the EU.
-
-We use this information to create and authenticate your account, show its status, apply access permissions and protect the service. We store a membership record when needed for a role, plan, expiry date or suspension. We use hashed identifiers to restrict privileged access. These records do not contain your fonts, watched folder paths or design documents.
-
-The app uses Windows-protected storage for the local typetop session. Google provider tokens are removed before the session is saved. The browser returns a one-time code to a temporary listener on this PC. typetop does not request access to your Gmail messages, contacts or Google Drive.
+Windows maintains font registrations, optional startup entries and shortcuts. Activation can make a font available to other applications using the same Windows account. Someone with access to that Windows profile may be able to read downloaded files. Use separate Windows accounts on shared computers.
 
 ## Fonts, search and websites
 
@@ -38,23 +28,13 @@ If you enable missing font recovery, typetop checks the active Photoshop, Illust
 
 By default, typetop checks GitHub for updates. GitHub and its delivery services receive your IP address and ordinary request details when the app checks or downloads a release. Public updates do not need a GitHub account. Adjust these options under Settings → Updates.
 
-We use Supabase for account infrastructure and Google for authentication. Authorized administrators may access account records when necessary to provide support, investigate abuse or handle requests. Providers may process data outside your country, including outside the European Economic Area. Safeguards for these transfers may include an adequacy decision or the European Commission’s standard contractual clauses.
-
-## Why we process personal data
-
-Where EU data protection law applies, we rely on performance of the agreement to provide requested account features, legitimate interests in securing the service and delivering reliable updates, and legal obligations where applicable. When we rely on consent for an optional use, you can withdraw it without affecting earlier lawful processing. Providing Google account information is optional. Without it you can still manage local fonts.
-
 ## Retention and deletion
-
-Open your profile and select Personal data & account deletion to remove your display name or delete your typetop account. Account deletion requires a recent Google sign-in and removes your sign-in record, profile and membership. Your Google account, local fonts and separate backups remain. You can also sign out and revoke app access in Google Connections. Revoking access there leaves your typetop account in place.
 
 Delete locally keeps a verified cloud copy. Delete everywhere removes the selected files from connected libraries. Both can permanently delete matching originals in watched folders listed in the confirmation. Other devices can upload their remaining copies again.
 
-Local files remain until you remove them. Uninstalling keeps the library by default. You can choose to remove local data and font registrations for your Windows account. Sign out to remove the saved session from this PC. If you sign out offline, server sessions may remain valid until revoked or expired. You can also revoke access in your Google Account under third-party connections. Revoking access does not delete your typetop account.
+Local files remain until you remove them. Uninstalling keeps the library by default. You can choose to remove local data and font registrations for your Windows account.
 
-To start over, open Settings → Privacy & terms → Advanced → Review reset. The default reset restores app preferences. Selecting the database deletion option clears this installation’s local library, connections, cached data and saved session for the current Windows user. It removes font registrations managed by this installation and disables automatic startup. It does not delete your online account, external source files or external backups. Keep a separate copy of anything you need before resetting.
-
-We retain account information while your account is active and as needed to provide the service. After a verified deletion request, we remove account records unless retention is necessary to meet a legal obligation or resolve a dispute. Limited security records may remain for as long as needed to investigate incidents or prevent unauthorized access. Provider logs and backups expire under their retention schedules. Remove separate backups directly at their destination.
+To start over, open Settings → Privacy & terms → Advanced → Review reset. The default reset restores app preferences. Selecting the database deletion option clears this installation’s local library, connections, and cached data for the current Windows user. It removes font registrations managed by this installation and disables automatic startup. It does not delete external source files or external backups. Keep a separate copy of anything you need before resetting.
 
 ## Your choices and rights
 

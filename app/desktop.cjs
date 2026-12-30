@@ -47,13 +47,6 @@ module.exports = function ({
   prefs.fontUpdates ??= true;
   prefs.syncWatched ??= true;
   const icon = p.join(__dirname, "tiptop.ico");
-  const account = require("./accounts.cjs").accounts(
-    require("./accounts.json"),
-    app.getPath("userData"),
-    require("electron").safeStorage,
-    fetch,
-    (url) => shell.openExternal(url),
-  );
   function refresh() {
     if (win && !win.isDestroyed()) win.webContents.send("refresh");
   }
@@ -183,7 +176,6 @@ module.exports = function ({
     win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     win.webContents.on("will-navigate", (e) => e.preventDefault());
     win.on("closed", () => {
-      account.action("cancel");
       win = null;
       setWindow(null);
       if (!exiting && !prefs.tray) app.quit();
@@ -389,31 +381,6 @@ module.exports = function ({
   }
   async function action(op, key, value) {
     switch (op) {
-      case "account": {
-        if(key==="googleConnections") return shell.openExternal("https://myaccount.google.com/connections");
-        if(key==="name") return account.action(key,value);
-        if(key==="delete") {
-          if(running||busy()||downloads||installing) return {error:"Wait for the current operation to finish."};
-          downloads++;
-          try {
-            const result=await account.action(key,value);
-            if(result.deleted) {
-              refresh();
-            }
-            return result;
-          } finally { downloads--; }
-        }
-        if (key === "cancel") return account.action("cancel");
-        if (key === "logout" && (running || busy() || downloads))
-          return {
-            error:
-              "Wait for the current operation to finish before signing out.",
-          };
-        const result = await account.action(key, value);
-        if (key === "google" && result.signedIn) win?.focus();
-        refresh();
-        return result;
-      }
       case "photoshop":
         return checkPhotoshop(true,key);
       case "transfer":
@@ -427,7 +394,6 @@ module.exports = function ({
         return {
           ...prefs,
           importedWebsites: state.websites || [],
-          account: account.summary(),
           last,
           notice,
           version: app.getVersion(),

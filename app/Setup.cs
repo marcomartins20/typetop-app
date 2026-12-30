@@ -12,7 +12,7 @@ using Microsoft.Win32;
 using System.Linq;
 [assembly: AssemblyTitle("typetop \u2014 Font Manager")]
 [assembly: AssemblyProduct("typetop \u2014 Font Manager")]
-[assembly: AssemblyFileVersion("0.6.0.0")]
+[assembly: AssemblyFileVersion("0.6.1.0")]
 class Setup:Form{
  [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
  static extern bool MoveFileEx(string from,string to,int flags);
@@ -136,7 +136,7 @@ class Setup:Form{
  FlowLayoutPanel docs=new FlowLayoutPanel();
  Setup(bool uninstall){
   remove=uninstall;
-  Text=DisplayName+"   \u2022   0.6.0";
+  Text=DisplayName+"   \u2022   0.6.1";
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   Font=new Font("Segoe UI",10);
   AutoScaleMode=AutoScaleMode.Dpi;AutoScaleDimensions=new SizeF(96,96);
@@ -162,7 +162,7 @@ class Setup:Form{
   progress.SetBounds(32,248,536,7);progress.Style=ProgressBarStyle.Marquee;
   docs.SetBounds(30,247,530,28);
   erase.SetBounds(32,200,540,60);
-  erase.Text="Delete my local database, font copies, settings, sign-in and logs. Remove this installation's font registrations for my Windows account.";
+  erase.Text="Delete my local database, font copies, settings and logs. Remove this installation's font registrations for my Windows account.";
   erase.CheckedChanged+=(s,e)=>{warning.Text=erase.Checked?"Local-only fonts will be lost. Other Windows profiles, external folders and cloud data are preserved.":"";};
   Controls.Add(erase);
   back.Text="Back";back.SetBounds(30,343,100,36);back.Click+=(s,e)=>Page(remove?0:step-1);
@@ -338,6 +338,6 @@ class Setup:Form{
  if(File.Exists(previousLink)&&String.Equals((string)ws.CreateShortcut(previousLink).TargetPath,binary,StringComparison.OrdinalIgnoreCase))File.Delete(previousLink);
  if(File.Exists(oldLink)&&String.Equals((string)ws.CreateShortcut(oldLink).TargetPath,binary,StringComparison.OrdinalIgnoreCase))File.Delete(oldLink);
  using(var key=Registry.LocalMachine.CreateSubKey(Key)){
- key.SetValue("InstallLocation",root);key.SetValue("DisplayName",DisplayName);key.SetValue("DisplayVersion","0.6.0");key.SetValue("DisplayIcon",binary);key.SetValue("UninstallString","\""+Path.Combine(root,"remove.exe")+"\" /remove");}
+ key.SetValue("InstallLocation",root);key.SetValue("DisplayName",DisplayName);key.SetValue("DisplayVersion","0.6.1");key.SetValue("DisplayIcon",binary);key.SetValue("UninstallString","\""+Path.Combine(root,"remove.exe")+"\" /remove");}
  }
 }

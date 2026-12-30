@@ -435,8 +435,7 @@ ipcMain.handle("call", async (...args) => {
     busy &&
     args[1] !== "list" &&
     args[1] !== "prefs" &&
-    args[1] !== "legal" &&
-    args[1] !== "account"
+    args[1] !== "legal"
   )
     throw Error("A library operation is running.");
   actions++;
@@ -464,7 +463,7 @@ async function handle(e, op, arg, v) {
       await pending;
       const result = await dialog.showMessageBox(win, {
         type: "warning", title: "Reset typetop", message: full ? "Delete the entire local database and reset typetop?" : "Reset app preferences?",
-        detail: full ? "This deletes your local library, settings, saved sign-in. Fonts activated by this copy will be removed. External folders, backups and your online account stay intact." : "Keep the library, sign-in and sync settings. Start with Windows will be turned off.",
+        detail: full ? "This deletes your local library and settings. Fonts activated by this copy will be removed. External folders and backups stay intact." : "Keep the library and sync settings. Start with Windows will be turned off.",
         buttons: ["Cancel", "Reset and restart"], defaultId: 0, cancelId: 0,
       });
       if (result.response !== 1) return false;
@@ -517,7 +516,6 @@ async function handle(e, op, arg, v) {
       "release",
       "adobe",
       "photoshop",
-      "account",
     ].includes(op)
   ) {
     if (op === "adobe") {

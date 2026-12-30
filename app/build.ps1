@@ -1,16 +1,12 @@
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
-if($args -contains 'setup'){
- node -e "if (!require('./accounts.cjs').validConfig(require('./accounts.json'))) process.exit(1)"
- if($LASTEXITCODE){throw 'Configure the public Supabase project reference and publishable key before packaging.'}
-}
-$target=[IO.Path]::GetFullPath("$PSScriptRoot\..\work\package-0.6.0")
+$target=[IO.Path]::GetFullPath("$PSScriptRoot\..\work\package-0.6.1")
 if(Test-Path -LiteralPath "$target\data"){throw "Build directory contains personal data"}
 $dir="$target\resources\app"
 if(Test-Path -LiteralPath $target){
  $workRoot=(Resolve-Path -LiteralPath "$PSScriptRoot\..\work").Path
  $actual=(Resolve-Path -LiteralPath $target).Path
- if($actual -ne (Join-Path $workRoot 'package-0.6.0') -or
+ if($actual -ne (Join-Path $workRoot 'package-0.6.1') -or
    (Get-Item -LiteralPath $target).Attributes.HasFlag([IO.FileAttributes]::ReparsePoint) -or
    (Get-ChildItem -LiteralPath $target -Recurse -Force -Attributes ReparsePoint | Select-Object -First 1)){
    throw 'Unexpected build path'
@@ -29,8 +25,8 @@ Copy-Item -LiteralPath instance.cjs,reset.cjs,font-updates.cjs,font-auto.cjs -De
 New-Item -ItemType Directory -Force "$dir\legal" | Out-Null
 Copy-Item -LiteralPath legal/terms.md,legal/privacy.md -Destination "$dir\legal" -Force
 Get-ChildItem brands -File | Where-Object BaseName -In 0,1,2,3,4,5,15,20,21 | Copy-Item -Destination "$dir\brands" -Force
-Copy-Item -LiteralPath brands/google.svg,brands/google-fonts.svg,brands/github.svg -Destination "$dir\brands" -Force
-Copy-Item -Path google-login.cjs,accounts.cjs,accounts.json,directories.cjs,directory-download.cjs,family-remove.cjs,search.cjs,families.cjs,fontmeta.cjs,styles.json,squirrel.json,remove.cjs,photoshop.cjs,moji-LICENSE.txt,websites.js,versions.cjs,catalog.cjs,ui.js,main.cjs,providers.cjs,desktop.cjs,adobe.cjs,storage.cjs,updates.cjs,windows.cjs,indexer.cjs,preload.cjs,index.html,style.css,tiptop.svg,tiptop.ico,package*.json -Destination $dir -Force
+Copy-Item -LiteralPath brands/google-fonts.svg,brands/github.svg -Destination "$dir\brands" -Force
+Copy-Item -Path directories.cjs,directory-download.cjs,family-remove.cjs,search.cjs,families.cjs,fontmeta.cjs,styles.json,squirrel.json,remove.cjs,photoshop.cjs,moji-LICENSE.txt,websites.js,versions.cjs,catalog.cjs,ui.js,main.cjs,providers.cjs,desktop.cjs,adobe.cjs,storage.cjs,updates.cjs,windows.cjs,indexer.cjs,preload.cjs,index.html,style.css,tiptop.svg,tiptop.ico,package*.json -Destination $dir -Force
 & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /out:"$dir\font-check.exe" FontCheck.cs
 if($LASTEXITCODE){throw 'Adobe'}
 & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /out:"$dir\profile.exe" Profile.cs LocalCleanup.cs /reference:System.Web.Extensions.dll
@@ -44,7 +40,7 @@ if($args -contains 'offline'){
  if(Get-ChildItem -LiteralPath $deps -Recurse -Force -Attributes ReparsePoint | Select-Object -First 1){throw 'Redirected dependencies'}
  Copy-Item -LiteralPath $deps -Destination $dir -Recurse
 }
-if(!(Test-Path "$dir\node_modules\@supabase\auth-js\package.json")){npm.cmd ci --prefix $dir --omit=dev --ignore-scripts --prefer-offline --no-audit --no-fund;if($LASTEXITCODE){throw 'dependencies'}}
+if(!(Test-Path "$dir\node_modules\fontkit\package.json")){npm.cmd ci --prefix $dir --omit=dev --ignore-scripts --prefer-offline --no-audit --no-fund;if($LASTEXITCODE){throw 'dependencies'}}
 # Build metadata and dependency tooling are not required at runtime.
 node -e "const fs=require('fs'),p=process.argv[1]+'/package.json',j=JSON.parse(fs.readFileSync(p));delete j.scripts;delete j.devDependencies;j.channel='stable';fs.writeFileSync(p,JSON.stringify(j,null,2))" $dir
 if($LASTEXITCODE){throw 'package metadata'}
@@ -63,7 +59,7 @@ if($args -contains 'setup'){
  Add-Type -AssemblyName System.IO.Compression.FileSystem
  $payload=Join-Path ([IO.Path]::GetTempPath()) ("tiptop-"+[guid]::NewGuid()+".zip")
  [IO.Compression.ZipFile]::CreateFromDirectory($target,$payload)
- & $compiler @opts "/resource:$payload,payload" /resource:legal\terms.md,terms /resource:legal\privacy.md,privacy /out:..\typetop-0.6.0-setup.exe Setup.cs LocalCleanup.cs /reference:System.Web.Extensions.dll
+ & $compiler @opts "/resource:$payload,payload" /resource:legal\terms.md,terms /resource:legal\privacy.md,privacy /out:..\typetop-0.6.1-setup.exe Setup.cs LocalCleanup.cs /reference:System.Web.Extensions.dll
  if($LASTEXITCODE){throw 'setup'}
  Remove-Item -LiteralPath $payload
 }

@@ -1,6 +1,6 @@
 {
   "name": "typetop",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Just your type. A personal font manager for Windows.",
   "main": "main.cjs",
   "scripts": {
@@ -8,7 +8,6 @@
     "build": "powershell.exe -NoProfile -File ./build.ps1 setup"
   },
   "dependencies": {
-    "@supabase/auth-js": "2.121.0",
     "chokidar": "^6.0.1",
     "fontkit": "^3.1.1",
     "koffi": "^3.6.0",

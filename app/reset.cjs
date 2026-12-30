@@ -46,7 +46,7 @@ function finish(dir, deactivate) {
       const state = JSON.parse(fs.readFileSync(db,"utf8"));
       delete state.privateSiteConsent;
       delete state.privateSiteSelection;
-      // Preserve library, watched paths, active fonts and account preferences.
+      // Preserve library, watched paths, active fonts and preferences.
       for (const key of ["tray","login","updates","fontUpdates","autoUpdate","photoshop","photoshopGoogle",
                          "websiteSearch","catalogSearch","install"]) delete state.preferences?.[key];
       Object.assign(state.preferences ??= {}, {tray:true,login:false,updates:true});
