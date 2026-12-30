@@ -1,0 +1,35 @@
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),p=require("node:path");
+const u=require("./font-updates.cjs");
+const font=fs.readFileSync(p.join(process.env.WINDIR,"Fonts","arial.ttf"));
+const f={...u.face(font),ext:".ttf",id:"original"};
+const old={...f,id:"old",version:"0.001"},later={...f,id:"later",version:"900.01"};
+const google=async()=>[{name:f.name,variants:["400"]}];
+test("compare exact style and numeric revision without switching active files",async()=>{
+ const [r]=await u.check([old],[old.id],google,async()=>font);
+ assert.equal(r.source,"Google Fonts");assert(r.newer);
+ assert.equal(await u.getUpdate(old,r.newer,google,async()=>font),font);
+ await assert.rejects(u.getUpdate(old,"999",google,async()=>font));
+ const [s]=await u.check([old,later],[old.id],google,async()=>font);
+ assert.equal(s.target,"later");
+ const [offline]=await u.check([old],[old.id],async()=>{throw Error()},async()=>font);
+ assert(!offline.newer);assert.match(offline.status,/unavailable/);
+ assert.equal(u.classify([f],{...f,id:"other"}).kind,"same");
+ assert.equal(u.classify([later],f).kind,"older");
+ assert.equal(u.classify([old],f).kind,"newer");
+ assert.equal(u.classify([{...f,cloud:true}],f).kind,"missing");
+ assert.equal(u.classify([{...f,id:"bold",style:"Bold"}],f).kind,"missing");
+ assert.equal(u.classify([{...f,id:"pro",name:"Arial Pro"}],f).kind,"missing");
+ assert.equal(u.classify([f],{...f,id:"b",version:"unknown"}).kind,"unknown");
+});
+test("duplicate disabled, explicit update once, stale review rejected",()=>{
+ let rows=[f],n=0;
+ const r=u.review(()=>rows,()=>n++);
+ assert.equal(r.check([[font,".ttf"]]).token,null);
+ rows=[old];
+ const a=r.check([[font,".ttf"]]);
+ assert.equal(n,0);assert.equal(a.counts.newer,1);
+ assert.equal(r.apply(a.token),1);assert.equal(n,1);
+ assert.throws(()=>r.apply(a.token));
+ const b=r.check([[font,".ttf"]]);
+ r.clear();assert.throws(()=>r.apply(b.token));
+});

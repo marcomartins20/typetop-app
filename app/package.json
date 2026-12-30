@@ -1,0 +1,23 @@
+{
+  "name": "typetop",
+  "version": "0.6.0",
+  "description": "Just your type. A personal font manager for Windows.",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build": "powershell.exe -NoProfile -File ./build.ps1 setup"
+  },
+  "dependencies": {
+    "@supabase/auth-js": "2.121.0",
+    "chokidar": "^6.0.1",
+    "fontkit": "^3.1.1",
+    "koffi": "^3.6.0",
+    "yaml": "^2.9.1",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2",
+    "resedit": "^3.1.1"
+  }
+}

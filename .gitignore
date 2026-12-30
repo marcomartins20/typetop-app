@@ -1,0 +1,16 @@
+node_modules/
+work/
+data/
+accounts.json
+*.exe
+*.bin
+.env*
+*.key
+*.pem
+*.pfx
+*.otf
+*.ttf
+*.zip
+*.db
+*.sqlite*
+*.log
