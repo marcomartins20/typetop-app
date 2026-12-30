@@ -1,6 +1,6 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),p=require("node:path");
 const u=require("./font-updates.cjs");
-const font=fs.readFileSync(p.join(process.env.WINDIR,"Fonts","arial.ttf"));
+const font=require("./font-fixture.cjs");
 const f={...u.face(font),ext:".ttf",id:"original"};
 const old={...f,id:"old",version:"0.001"},later={...f,id:"later",version:"900.01"};
 const google=async()=>[{name:f.name,variants:["400"]}];

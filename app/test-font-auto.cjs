@@ -1,6 +1,6 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("fs");
 const u=require("./font-updates.cjs"),v=require("./versions.cjs"),create=require("./font-auto.cjs");
-const bytes=fs.readFileSync(process.env.WINDIR+"/Fonts/arial.ttf");
+const bytes=require("./font-fixture.cjs");
 const f={...u.face(bytes),id:"a",active:true,version:"0.001"};
 test("daily check, local match only, verified download, active version retained",async()=>{
  const state={preferences:{fontUpdates:false}};
