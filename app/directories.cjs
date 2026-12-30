@@ -1,7 +1,7 @@
 // Optional website profiles contain data only. No scripts, cookies, HTML rendering or redirect following.
 const { read } = require("./catalog.cjs");
 const { bookmark } = require("./providers.cjs");
-const format = "tiptop-websites-v1";
+const format = "typetop-websites-v1";
 const modes = new Set(["title", "heading", "links", "image", "reference"]);
 function validate(row) {
   const fail = () => {
@@ -13,7 +13,7 @@ function validate(row) {
     !row ||
     typeof row !== "object" ||
     Object.keys(row).some(
-      (k) => !["name", "url", "match", "search", "aliases"].includes(k),
+      (k) => !["name", "url", "match", "search", "aliases", "direct"].includes(k),
     )
   )
     fail();
@@ -21,6 +21,7 @@ function validate(row) {
   const url = bookmark(row.url);
   const u = new URL(url);
   if (
+    (row.direct !== undefined && typeof row.direct !== "boolean") ||
     u.pathname !== "/" ||
     !/^([a-z0-9][a-z0-9-]*\.)+[a-z]{2,63}$/.test(u.hostname) ||
     typeof name !== "string" ||
@@ -59,6 +60,7 @@ function validate(row) {
     url,
     search,
     match,
+    ...(row.direct === true && match !== "reference" ? {direct:true} : {}),
     ...(Object.keys(aliases).length ? { aliases } : {}),
   };
 }
@@ -70,13 +72,13 @@ function parse(raw) {
     throw Error("Choose a valid JSON file.");
   }
   if (
-    obj?.format !== format ||
+    ![format, "tiptop-websites-v1"].includes(obj?.format) ||
     !Array.isArray(obj.websites) ||
     !obj.websites.length ||
     obj.websites.length > 40
   )
     throw Error(
-      "Choose a tiptop website list with 1–40 entries. For direct font files, use External catalogs.",
+      "Choose a typetop website list with 1–40 entries. For direct font files, use External catalogs.",
     );
   const rows = obj.websites.map(validate);
   if (new Set(rows.map((r) => r.url)).size !== rows.length)
@@ -158,6 +160,14 @@ async function lookup(state, url, term, reader = read) {
     throw Error("Website search is off.");
   const { enabled, ...profile } = saved;
   const row = validate(profile);
+  if (row.direct) {
+    let suggestions = [];
+    const hit = await require("./directory-download.cjs").resolve(row,term,reader,names => { suggestions = names; });
+    const result = {match:!!hit.match, status:hit.status, suggestions};
+    if (!hit.url) return result;
+    const allowed = () => state.preferences?.websiteSearch === true && state.websites?.some(s => s.enabled && s.direct && s.url === url);
+    return {...result, ...require("./search.cjs").imported(hit,term,allowed)};
+  }
   const link = address(row, term);
   try {
     const html = (

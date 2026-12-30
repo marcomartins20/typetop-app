@@ -158,3 +158,18 @@ test("blocked and invalid profiles fail closed", async () => {
   assert.match(unavailable.result.status,/HTTP 403/);
   assert(!unavailable.result.url);
 });
+
+test("imported website links require opt-in and stop working when disabled", async () => {
+  const d = require("./directories.cjs"), search = require("./search.cjs");
+  const read = async () => Buffer.from(title + '<a href="/TestSans.ttf">Download</a>');
+  const state = { preferences: { websiteSearch:true }, websites:d.merge([], [base]) };
+  assert.equal((await d.lookup(state,base.url,"Test Sans",read)).ticket,undefined);
+  state.websites = d.merge([],d.parse(d.exportList([{ ...base, direct:true }])));
+  const hit = await d.lookup(state,base.url,"Test Sans",read);
+  assert.equal(hit.host,"example.org");
+  assert.equal(search.ticket(hit.ticket).zip,"https://example.org/TestSans.ttf");
+  assert.equal(hit.url,undefined);
+  state.preferences.websiteSearch=false;
+  assert.throws(()=>search.ticket(hit.ticket));
+  await assert.rejects(d.lookup(state,base.url,"Test Sans",read));
+});

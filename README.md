@@ -21,6 +21,8 @@ Type a line of copy once and compare it across your library. Keep the fonts you 
 
 ## What’s new in 0.6.1
 
+- See the source of downloaded families, use the trash icon to review deletion and try the centered switches.
+- Imported website profiles can opt into direct downloads for matching public font files.
 - Organize your fonts locally and choose a backup folder on your PC, OneDrive, Dropbox or Google Drive.
 - Google sign-in and account services have been removed. The Sign in button is disabled. Local libraries and folder backups keep working.
 - Check for signed Windows updates without signing in to GitHub.

@@ -743,8 +743,7 @@ function familyActions(parent, name, individual) {
     more.classList.add("familyMore");
     more.setAttribute("aria-haspopup","dialog");
   }
-  const button=btn(parent,label,()=>show(true));
-  ico(button,"E74D");
+  const button=iconButton(parent,label+" · "+name,"E74D",()=>show(true));
   button.title=label+" · "+name+(individual?" "+individual.style:"");
   button.classList.add("deleteVisible");
   button.setAttribute("aria-haspopup","dialog");
@@ -1062,6 +1061,17 @@ const observer = new IntersectionObserver((entries) =>
     }
   }),
 );
+function showOrigin(parent, origin) {
+  const known = Object.entries(websites).find(([, [name,host]]) =>
+    name === origin || host === origin || host.replace(/^www\./, "") === origin);
+  const mark = el(parent, "span");
+  mark.className = "fontOrigin";
+  mark.title = "Source · " + origin;
+  mark.setAttribute("role","img");
+  mark.setAttribute("aria-label",mark.title);
+  if (known) brand(mark, Number(known[0]));
+  else mark.textContent = origin.replace(/^www\./,"").slice(0,2).toUpperCase();
+}
 function brand(b, i) {
   if (i === 0) return providerMark(b, "google-fonts");
   const img = el(b, "img");
@@ -1461,8 +1471,8 @@ function find(term) {
       if (manual) found++;
       else hits++;
       const row=resultRow(dest,manual?"Open on website":"Download in typetop");
-      if (i !== -1) brand(row, i);
-      const label = el(row, "span", i === -1 ? f.host : websites[i][0]);
+      if (i >= 0) brand(row, i);
+      const label = el(row, "span", i < 0 ? f.host : websites[i][0]);
       el(
         label,
         "small",
@@ -1518,6 +1528,7 @@ function find(term) {
         };
       }
       const button = btn(row, "Download", async () => {
+        if (i === -2 && !confirm("Download from " + f.host + "? Check that the license allows you to use this font.")) return;
         button.disabled = pick.disabled = true;
         button.textContent = "Adding…";
         try {
@@ -1540,7 +1551,7 @@ function find(term) {
           failure.textContent = /aborted|timeout/i.test(e.message)
             ? "Timed out. Try another source."
             : "Download failed. Try another source.";
-          if (f.ticket && !label.querySelector("button"))
+          if (i >= 0 && f.ticket && !label.querySelector("button"))
             btn(label, "View source", () => call("sourcePage", f.ticket));
           button.title = e.message;
         } finally {
@@ -1595,7 +1606,8 @@ function find(term) {
       }
       if (!alive()) return;
       include(result.suggestions);
-      if (result.match) el(references,"p",site.name+" · "+host+" · No direct file available.");
+      if (result.ticket) renderHit(-2, result);
+      else if (result.match) el(references,"p",site.name+" · "+host+" · No direct file available.");
       else unavailable(site.name,result.status);
       done++;
       progress();
@@ -2125,6 +2137,7 @@ function render() {
   }
   for (const f of list.slice(0, limit)) {
     const members = grouped && !family ? families.get(keyOf(f)) : null;
+    const origins = [...new Set((members || [f]).map(x => x.origin).filter(Boolean))];
     const activeCount = members?.filter((f) => f.active).length;
     const plan = members && planFor(f.name);
     const available=remote?[]:(members||[f]).filter(x=>x.fontUpgrade);
@@ -2134,6 +2147,7 @@ function render() {
       members && new Set(members.map((x) => x.style.toLowerCase())).size;
     const key = remote ? page + ":" + (f.idx ?? f.name) : f.id,
       stamp = [
+        origins.join(","),
         remote && knownFamilies.has(normalized(f.name)),
         f.active,
         f.pending,
@@ -2176,6 +2190,7 @@ function render() {
     row.className = "row";
     const title = el(row, "div");
     title.className = "fonttitle";
+    for (const origin of origins) showOrigin(title,origin);
     el(title, "b", f.name);
     el(title, "small", f.style);
     function badge(text) {

@@ -596,9 +596,11 @@ figure > .row {
 }
 input[type="checkbox"] {
   appearance: none;
+  box-sizing: border-box;
   width: 40px;
   height: 20px;
   min-height: 20px;
+  align-self: center;
   flex-shrink: 0;
   background: var(--hover);
   border: 1px solid var(--muted);
@@ -615,8 +617,9 @@ input[type="checkbox"]::before {
   border-radius: 50%;
   background: var(--muted);
   position: absolute;
-  top: 3px;
-  left: 4px;
+  inset: 0 auto 0 4px;
+  margin-block: auto;
+  transform-origin: center;
   transition: transform 0.15s;
 }
 input[type="checkbox"]:checked {
@@ -630,12 +633,7 @@ input[type="checkbox"]:checked::before {
 input[type="checkbox"]:disabled {
   opacity: 0.5;
 }
-input[type="checkbox"]:hover::before {
-  width: 14px;
-  height: 14px;
-  top: 2px;
-  left: 3px;
-}
+
 .specimen,
 .proof {
   font-size: var(--size, 44px);
@@ -1624,14 +1622,10 @@ main > header:is(.google-header,.catalog-header) {
   input[type="checkbox"]::before {
     transition: transform 180ms var(--ease-out), scale 140ms var(--ease-out);
   }
-  input[type="checkbox"]:hover::before {
-    width: 12px;
-    height: 12px;
-    left: 4px;
-    top: 3px;
+  input[type="checkbox"]:enabled:hover::before {
     scale: 1.16;
   }
-  input[type="checkbox"]:enabled:active::before { scale: 1.32 1.06; }
+  input[type="checkbox"]:enabled:active::before { scale: 1.22; }
 }
 #legal {
   width: min(660px, 92vw);
@@ -1719,7 +1713,9 @@ main > header:is(.google-header,.catalog-header) {
 }
 #content .familyActions small { display: block; color: var(--muted); margin-top: 3px; }
 #content .familyActions button:disabled { opacity: .55; }
-.row button.deleteVisible, #status button.deleteVisible { gap: 6px; white-space: nowrap; }
+.row button.deleteVisible, #status button.deleteVisible { width: 33px; height: 33px; padding: 0; flex: none; }
+.fontOrigin { display: inline-grid; place-items: center; width: 21px; height: 21px; flex: none; border-radius: 5px; background: var(--hover); font: 600 10px/1 system-ui; }
+.fontOrigin img { width: 17px; height: 17px; margin: 0; object-fit: contain; }
 .deleteVisible i { color: #d54c59; }
 .row button.deleteVisible:hover, #status button.deleteVisible:hover { background: #d54c5920; }
 .fontUpdateRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 0; border-top: 1px solid var(--outline); }

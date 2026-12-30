@@ -29,13 +29,14 @@ A website list is optional. No extra list ships with the app. A name match is on
       "name": "Example Studio",
       "url": "https://example.org/",
       "search": "/search?q={query}",
-      "match": "links"
+      "match": "links",
+      "direct": false
     }
   ]
 }
 ```
 
-Replace the example domain and path with the HTTPS homepage and search route of a website that permits automated searches. You can use `{query}` or `{slug}` in a relative path. Supported match types are `links`, `heading`, `title`, `image` and `reference`. You can keep up to 40 websites.
+Replace the example domain and path with the HTTPS homepage and search route of a website that permits automated searches. You can use `{query}` or `{slug}` in a relative path. Supported match types are `links`, `heading`, `title`, `image` and `reference`. You can keep up to 40 websites. Set "direct" to true for a site that allows direct downloads. Find online can then offer matching public TTF, OTF or ZIP files. Review the license before downloading. Sites that require a login or browser challenge are unsupported.
 
 ## Font indexes
 

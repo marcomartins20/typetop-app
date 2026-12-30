@@ -226,34 +226,37 @@ async function lookup(i, input) {
     };
   }
 }
+function imported(hit, name, allowed) {
+  const ticket = randomUUID(), host = new URL(hit.url).hostname;
+  retain(tickets,ticket,{name,host,allowed,zip:hit.url,license:hit.license,time:Date.now()},350);
+  return {ticket,host,name,license:hit.license,direct:true};
+}
 function ticket(key) {
   const f = tickets.get(key);
-  if (!f || Date.now() - f.time > 600000)
+  if (!f || (f.allowed && !f.allowed()) || Date.now() - f.time > 600000)
     throw Error("Search again to refresh this link.");
   return f;
 }
 let preview;
 async function inspect(key, dir) {
-  if (preview?.key === key) return preview.fonts;
-
   const f = ticket(key);
+  if (preview?.key === key) return preview.fonts;
   if (!f.zip) throw Error("No direct download.");
   const b = await read(
     f.zip,
     65000000,
-    5,
+    f.host ? 0 : 5,
     AbortSignal.timeout(f.i === 1 ? 12000 : 45000),
   );
-  if (b.readUInt32LE(0) !== 0x04034b50)
+  const raw = f.host && b.length >= 12 && [0x00010000,0x4f54544f].includes(b.readUInt32BE(0));
+  if (!raw && (b.length < 4 || b.readUInt32LE(0) !== 0x04034b50))
     throw Error(
       "The website did not return a ZIP archive. Review the source page.",
     );
   const fs = require("node:fs/promises"),
     file = require("node:path").join(dir, randomUUID() + ".zip");
   const fonts = new Map();
-  try {
-    await fs.writeFile(file, b, { flag: "wx" });
-    await require("./providers.cjs").unpack(file, (bytes, ext) => {
+  const accept = (bytes, ext) => {
       if (![".ttf", ".otf"].includes(ext)) return;
       const font = require("fontkit").create(bytes),
         family = norm(font.getName("preferredFamily") || font.familyName);
@@ -271,9 +274,12 @@ async function inspect(key, dir) {
         return;
       const id = font.postscriptName || font.fullName;
       if (!fonts.has(id)) fonts.set(id, [bytes, ext]);
-    });
-  } finally {
-    await fs.rm(file, { force: true });
+  };
+  if (raw) accept(b,b.readUInt32BE(0) === 0x4f54544f ? ".otf" : ".ttf");
+  else {
+    await fs.writeFile(file,b,{flag:"wx"});
+    try { await require("./providers.cjs").unpack(file,accept); }
+    finally { await fs.rm(file,{force:true}); }
   }
   if (!fonts.size) throw Error("No matching desktop fonts in this archive.");
   return fonts;
@@ -305,7 +311,7 @@ async function install(key, dir, put, choice = "") {
   if (choice && !fonts.has(choice)) throw Error("Select an available style.");
   preview = undefined;
   for (const [id, [bytes, ext]] of fonts)
-    if (!choice || choice === id) put(bytes, ext, f.license, sites[f.i][0]);
+    if (!choice || choice === id) put(bytes, ext, f.license, f.host || sites[f.i][0]);
   return choice ? 1 : fonts.size;
 }
-module.exports = { lookup, install, ticket, styles };
+module.exports = { imported, lookup, install, ticket, styles };
