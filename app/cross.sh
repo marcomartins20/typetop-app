@@ -10,10 +10,11 @@ echo 'dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  sign.tar
 tar xzf sign.tar.gz --strip-components=1
 git clone -q https://github.com/planetbeing/libdmg-hfsplus.git tools
 git -C tools checkout -q 7ac55ec64c96f7800d9818ce64c79670e7f02b67
+sed -i '/^INCLUDE(FindOpenSSL)/d' tools/dmg/CMakeLists.txt
 cmake -S tools -B bin -DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL=TRUE -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_C_FLAGS=-fcommon
 cmake --build bin --target dmg-bin -j4
 truncate -s 650M disk.hfs
-"$(find hfs -name mkfs.hfsplus | head -1)" -v typetop disk.hfs
+"$(find hfs -name mkfs.hfsplus -o -name newfs_hfs | head -1)" -v typetop disk.hfs
 mkdir disk
 sudo modprobe hfsplus
 sudo mount -t hfsplus -o loop disk.hfs disk
@@ -38,3 +39,4 @@ test -x disk/typetop.app/Contents/MacOS/Electron
 ./rcodesign verify disk/typetop.app/Contents/MacOS/Electron
 sudo umount disk
 sha256sum *.dmg
+
