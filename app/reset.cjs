@@ -6,7 +6,7 @@ const marker = ".reset-pending";
 const owned = ["library", "library.migrating", "profile", "browser", "downloads",
   "logs", "temp", "crashes", "private-library.json", "private-library.json.tmp"];
 function validate(dir) {
-  if (!/^S-1-[0-9-]+$/.test(path.basename(dir)) ||
+  if ((path.basename(dir)!=="mac" && !/^S-1-[0-9-]+$/.test(path.basename(dir))) ||
       path.basename(path.dirname(dir)) !== "data")
     throw Error("Unexpected profile path.");
   for (const folder of [path.dirname(dir),dir]) {

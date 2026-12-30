@@ -19,7 +19,7 @@ function finishPendingReset() {
   const dir = p.dirname(root);
   const reset = require("./reset.cjs");
   if (reset.finish(dir, () => {
-    require("child_process").execFileSync(p.join(__dirname, "profile.exe"), ["/reset-fonts"], {windowsHide:true});
+    require("./mac-fonts.cjs").clear();
   })) {
     for (const name of ["profile","browser","downloads","logs","temp","crashes"])
       fs.mkdirSync(p.join(dir,name),{recursive:true});
@@ -27,9 +27,8 @@ function finishPendingReset() {
 }
 let primary;
 try {
-  primary = process.versions.electron && process.platform === "win32"
-    ? require("./instance.cjs").primary(app, finishPendingReset)
-    : app.requestSingleInstanceLock();
+  primary = app.requestSingleInstanceLock();
+  if (primary && process.versions.electron) finishPendingReset();
 } catch (error) {
   const retry = require("./reset.cjs").pending(p.dirname(root));
   dialog.showErrorBox(retry ? "Reset incomplete" : "Could not start typetop",
@@ -37,6 +36,7 @@ try {
   app.quit();
   return;
 }
+
 if (!primary) {
   app.quit();
   return;
@@ -139,7 +139,7 @@ async function scanOnce() {
         [".ttf", ".otf"].includes(f.ext)
       ) {
         try {
-          state.installed[f.id] = require("./windows.cjs").install(f, true);
+          state.installed[f.id] = require("./mac-fonts.cjs").install(f, true);
           byName.set(versions.key(f), f);
           if (state.legacy) delete state.legacy[f.id];
           changed = true;
@@ -148,7 +148,7 @@ async function scanOnce() {
         }
       }
     }
-    if (changed) require("./windows.cjs").notify();
+    if (changed) require("./mac-fonts.cjs").notify();
   }
   state.cache = cache;
   errorCount = errors;
@@ -354,7 +354,7 @@ function dropActivation(f) {
 async function toggle(path, batch = false) {
   const f = Object.values(items).find((x) => x.path === path);
   const enable = !state.installed[f.id],
-    api = require("./windows.cjs");
+    api = require("./mac-fonts.cjs");
   let prior, rollback;
   if (enable) {
     const existing = conflict(f);
@@ -362,13 +362,13 @@ async function toggle(path, batch = false) {
     if (existing?.external) {
       if (!batch)
         await dialog.showMessageBox(win, {
-          message: f.name + " is managed by Windows",
+          message: f.name + " is managed by macOS",
           detail:
             "Installed: " +
             existing.version +
             "\nLibrary: " +
             (f.version || "Unknown") +
-            "\nRemove the other version in Windows Fonts settings first, then rescan your library.",
+            "\nRemove the other version in Font Book first, then rescan your library.",
           buttons: ["OK"],
         });
       return;
@@ -463,7 +463,7 @@ async function handle(e, op, arg, v) {
       await pending;
       const result = await dialog.showMessageBox(win, {
         type: "warning", title: "Reset typetop", message: full ? "Delete the entire local database and reset typetop?" : "Reset app preferences?",
-        detail: full ? "This deletes your local library and settings. Fonts activated by this copy will be removed. External folders and backups stay intact." : "Keep the library and sync settings. Start with Windows will be turned off.",
+        detail: full ? "This deletes your local library and settings. Fonts activated by this copy will be removed. External folders and backups stay intact." : "Keep the library and sync settings. Start with macOS will be turned off.",
         buttons: ["Cancel", "Reset and restart"], defaultId: 0, cancelId: 0,
       });
       if (result.response !== 1) return false;
@@ -471,7 +471,7 @@ async function handle(e, op, arg, v) {
       const reset = require("./reset.cjs");
       reset.prepare(dir,state,full);
       try {
-        if (!full) app.setLoginItemSettings({openAtLogin:false,args:["--tray"]});
+        app.setLoginItemSettings({openAtLogin:false});
         watcher?.close();
         app.relaunch({args:[]});
       } catch (e) {
@@ -564,7 +564,7 @@ async function handle(e, op, arg, v) {
       clearTimeout(timer);
       try {
         await pending;
-        const api = require("./windows.cjs");
+        const api = require("./mac-fonts.cjs");
         const removedIds = await require("./family-remove.cjs").remove({
           state, items, root, hash, run, request, save, anchor:arg, mode:v, single:op==="removeSingle",
           registration:api.install, notify:api.notify,
@@ -614,7 +614,7 @@ async function handle(e, op, arg, v) {
             );
           },
           deactivate: () => {
-            const api = require("./windows.cjs");
+            const api = require("./mac-fonts.cjs");
             api.install({ ...row, id: arg }, false);
             api.notify();
           },
@@ -797,7 +797,7 @@ async function handle(e, op, arg, v) {
         }
       } finally {
         save();
-        require("./windows.cjs").notify();
+        require("./mac-fonts.cjs").notify();
       }
       break;
     }

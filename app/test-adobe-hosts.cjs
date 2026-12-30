@@ -1,8 +1,8 @@
 const test=require("node:test"),assert=require("node:assert/strict"),ps=require("./photoshop.cjs");
 test("Adobe host detection handles busy apps, missing names and duplicate reports",async()=>{
- const actual=await ps.missing(async(_, [flag])=>{
-   if(flag==="/missing-id")throw Error("busy");
-   return {stdout:flag==="/missing-ai"?"PARTIAL:Inter-Regular|Other-Bold|bad id":"OK:Inter-Regular"};
+ const actual=await ps.missing(async(_, [,script])=>{
+   if(script.includes("com.adobe.InDesign"))throw Error("busy");
+   return {stdout:script.includes("com.adobe.illustrator")?"PARTIAL:Inter-Regular|Other-Bold|bad id":"OK:Inter-Regular"};
  });
  assert.deepEqual(actual,{names:["Inter-Regular","Other-Bold"],checked:["Photoshop"],partial:["Illustrator","InDesign"],limited:false});
  const empty=await ps.missing(async()=>({stdout:"NO_APP"}));

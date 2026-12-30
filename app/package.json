@@ -1,16 +1,15 @@
 {
   "name": "typetop",
   "version": "0.6.1",
-  "description": "Just your type. A personal font manager for Windows.",
+  "description": "Just your type. A personal font manager for macOS.",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "build": "powershell.exe -NoProfile -File ./build.ps1 setup"
+    "build": "bash build-mac.sh"
   },
   "dependencies": {
     "chokidar": "^6.0.1",
     "fontkit": "^3.1.1",
-    "koffi": "^3.6.0",
     "yaml": "^2.9.1",
     "yauzl": "^3.4.0"
   },

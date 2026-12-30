@@ -7,7 +7,6 @@ const {
     nativeImage,
     shell,
     Notification,
-    nativeTheme,
   } = require("electron"),
   p = require("path"),
   fs = require("fs");
@@ -46,7 +45,7 @@ module.exports = function ({
   });
   prefs.fontUpdates ??= true;
   prefs.syncWatched ??= true;
-  const icon = p.join(__dirname, "tiptop.ico");
+  const icon = p.join(__dirname, "mac.png");
   function refresh() {
     if (win && !win.isDestroyed()) win.webContents.send("refresh");
   }
@@ -65,77 +64,7 @@ module.exports = function ({
     nap,
     nextCheck = state.nextCheck || Date.now() + 30000,
     nextSync = state.nextSync || Date.now() + 300000;
-  const helper = p.join(__dirname, "tiptop-tray.exe"),
-    profile = app.getPath("userData");
-  const resumeTray = () =>
-    run(p.join(__dirname, "profile.exe"), ["/resume"], { windowsHide: true });
-  const canSleep = () =>
-    prefs.tray &&
-    ready &&
-    !exiting &&
-    !menuOpen &&
-    !win &&
-    !running &&
-    downloads === 0 &&
-    !installing &&
-    !BrowserWindow.getAllWindows().length;
-  async function sleep() {
-    if (!canSleep() || sleeping || !app.isPackaged || !fs.existsSync(helper))
-      return;
-    sleeping = true;
-    resume = false;
-    let child;
-    try {
-      if (!(await idle()) || !canSleep()) return;
-      const flag = p.join(profile, "tray.ready");
-      const connected = !!(prefs.backup);
-      const config = [
-        connected && prefs.automatic ? nextSync : 0,
-        prefs.updates || prefs.autoUpdate ? nextCheck : 0,
-        connected ? 1 : 0,
-        ("typetop · " + (last || "Ready")).replace(/[\r\n]/g, " ").slice(0, 60),
-        prefs.photoshop ? "photoshop" : "off",
-        ...state.folders,
-      ];
-      fs.rmSync(flag, { force: true });
-      fs.writeFileSync(p.join(profile, "tray.txt"), config.join("\n"));
-      child = require("child_process").spawn(helper, [], {
-        cwd: p.dirname(process.execPath),
-        detached: true,
-        stdio: "ignore",
-        windowsHide: true,
-      });
-      await require("events").once(child, "spawn");
-      child.unref();
-      for (let i = 0; i < 60; i++) {
-        await new Promise((r) => setTimeout(r, 60));
-        if (resume || !canSleep()) {
-          await resumeTray();
-          return;
-        }
-        if (
-          fs.existsSync(flag) &&
-          fs.readFileSync(flag, "utf8") === String(child.pid)
-        ) {
-          if (!(await idle()) || !canSleep()) {
-            await resumeTray();
-            return;
-          }
-          exiting = true;
-          tray.destroy();
-          app.quit();
-          return;
-        }
-        if (child.exitCode !== null) break;
-      }
-      await resumeTray();
-    } catch (e) {
-      if (child) await resumeTray().catch(() => {});
-      console.warn(e.message);
-    } finally {
-      sleeping = false;
-    }
-  }
+
   function show() {
     resume = true;
     if (win && !win.isDestroyed()) {
@@ -144,11 +73,6 @@ module.exports = function ({
       win.focus();
       return;
     }
-    const overlay = () => ({
-      color: "#00000000",
-      symbolColor: nativeTheme.shouldUseDarkColors ? "#ffffff" : "#242424",
-      height: 48,
-    });
     win = new BrowserWindow({
       title: "typetop",
       icon,
@@ -156,9 +80,9 @@ module.exports = function ({
       height: 850,
       minWidth: 780,
       minHeight: 540,
-      backgroundMaterial: "mica",
+      vibrancy: "sidebar",
       titleBarStyle: "hidden",
-      titleBarOverlay: overlay(),
+      trafficLightPosition: {x: 15, y: 17},
       autoHideMenuBar: true,
       webPreferences: {
         sandbox: true,
@@ -166,19 +90,13 @@ module.exports = function ({
         preload: p.join(__dirname, "preload.cjs"),
       },
     });
-    const themeChanged = () => win?.setTitleBarOverlay(overlay());
-    nativeTheme.on("updated", themeChanged);
-    win.once("closed", () => nativeTheme.off("updated", themeChanged));
     setWindow(win);
-    win.webContents.once("did-finish-load", () =>
-      win?.webContents.send("transfer", info),
-    );
+    win.webContents.once("did-finish-load",()=>win?.webContents.send("transfer",info));
     win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     win.webContents.on("will-navigate", (e) => e.preventDefault());
     win.on("closed", () => {
       win = null;
       setWindow(null);
-      if (!exiting && !prefs.tray) app.quit();
     });
     win
       .loadFile("index.html")
@@ -292,32 +210,7 @@ module.exports = function ({
       const feed = await release.check(request, current);
       if (!feed) return (notice = "Up to date · " + current);
       notice = "New version " + feed.version + " available";
-      if (!apply) return notice;
-      if (running || busy() || downloads) {
-        if (apply === "auto")
-          setTimeout(() => updates(prefs.autoUpdate ? "auto" : false), 60000);
-        return (notice += " · waiting for sync to finish");
-      }
-      const dir = p.join(app.getPath("userData"), "updates");
-      const exe = await release.download(request, feed, current, dir);
-      if (
-        running ||
-        busy() ||
-        downloads ||
-        (apply === "auto" && !prefs.autoUpdate)
-      )
-        return (notice += " · try again later");
-      state.updateAttempt = feed.version;
-      save();
-      const child = require("child_process").spawn(
-        exe,
-        ["/update", String(process.pid)],
-        { cwd: dir, stdio: "ignore", detached: true },
-      );
-      await require("events").once(child, "spawn");
-      child.unref();
-      app.quit();
-      return "Restarting typetop…";
+      return notice + " · check releases for Mac availability";
     } catch (e) {
       notice = "Update check failed · " + e.message;
       return notice;
@@ -397,7 +290,7 @@ module.exports = function ({
           last,
           notice,
           version: app.getVersion(),
-          login: app.getLoginItemSettings({ args: ["--tray"] }).openAtLogin,
+          login: app.getLoginItemSettings({}).openAtLogin,
         };
       case "setting":
         if (
@@ -417,8 +310,9 @@ module.exports = function ({
           ].includes(key)
         )
           throw Error();
+        if(key==="tray") setImmediate(()=>app.emit("typetop-menu"));
         if (key === "login")
-          app.setLoginItemSettings({ openAtLogin: !!value, args: ["--tray"] });
+          app.setLoginItemSettings({ openAtLogin: !!value });
         prefs[key] = !!value;
         save();
         if (key === "install") {
@@ -557,66 +451,30 @@ module.exports = function ({
   app
     .whenReady()
     .then(async () => {
-      if (app.isPackaged && fs.existsSync(helper))
-        await resumeTray().catch(() => {});
-      app.setAppUserModelId("tiptop.desktop");
-      tray = new Tray(nativeImage.createFromPath(icon));
-      tray.setToolTip("typetop");
-      tray.on("click", show);
-
-      tray.on("right-click", async () => {
-        if (menuOpen || exiting) return;
-        menuOpen = true;
-        const connected = !!(prefs.backup);
-        try {
-          const { stdout } = await run(
-            helper,
-            ["/menu", connected ? "1" : "0", prefs.photoshop ? "1" : "0"],
-            { windowsHide: true, timeout: 35000 },
-          );
-          if (exiting) return;
-          switch (stdout.trim()) {
-            case "open":
-              show();
-              break;
-            case "--tray-sync":
-              if (connected)
-                await sync().catch((e) =>
-                  dialog.showErrorBox("typetop", e.message),
-                );
-              break;
-            case "--tray-photoshop":
-              if (prefs.photoshop)
-                await checkPhotoshop(true).catch((e) =>
-                  dialog.showErrorBox("typetop", e.message),
-                );
-              break;
-            case "quit":
-              app.quit();
-              break;
-          }
-        } catch (e) {
-          if (!exiting)
-            Menu.buildFromTemplate([
-              { label: "Open typetop", click: show },
-              {
-                label: "Sync now",
-                enabled: connected,
-                click: () =>
-                  sync().catch((err) =>
-                    dialog.showErrorBox("typetop", err.message),
-                  ),
-              },
-              { type: "separator" },
-              { label: "Quit typetop", click: () => app.quit() },
-            ]).popup();
-        } finally {
-          menuOpen = false;
-        }
-      });
+      const context=Menu.buildFromTemplate([
+        {label:"Open typetop",click:show},
+        {label:"Sync Now",click:()=>sync().catch(e=>dialog.showErrorBox("typetop",e.message))},
+        {type:"separator"},{role:"quit"}]);
+      function menuBar(){
+        if(!prefs.tray){tray?.destroy();tray=null;return;}
+        if(tray)return;
+        tray=new Tray(nativeImage.createFromPath(icon).resize({width:18,height:18}));
+        tray.setToolTip("typetop");
+        tray.setContextMenu(context);
+      }
+      menuBar();
+      app.on("typetop-menu",menuBar);
+      app.on("activate",show);
+      Menu.setApplicationMenu(Menu.buildFromTemplate([
+        {label:"typetop",submenu:[{role:"about"},{type:"separator"},
+          {label:"Settings…",accelerator:"Command+,",click:()=>{show();const wc=win.webContents;
+            const open=()=>wc.send("settings");if(wc.isLoading())wc.once("did-finish-load",open);else open();}},
+          {type:"separator"},{role:"services"},{role:"hide"},{role:"hideOthers"},{role:"unhide"},{role:"quit"}]},
+        {role:"fileMenu"},{role:"editMenu"},{role:"viewMenu"},{role:"windowMenu"}
+      ]));
       monitor();
       const firstScan = scan();
-      if (!task && (!process.argv.includes("--tray") || !prefs.tray)) show();
+      if (!task && (!app.getLoginItemSettings().wasOpenedAtLogin || !prefs.tray)) show();
       await firstScan;
       refresh();
       if (prefs.photoshop && (!task || task === "--tray-photoshop"))
@@ -637,41 +495,20 @@ module.exports = function ({
             prefs.autoUpdate && !state.updateAttempt ? "auto" : false,
           ).catch(() => {});
       };
-      if (state.updateAttempt) {
-        if (state.updateAttempt === app.getVersion()) {
-          setTimeout(
-            () =>
-              fs.promises
-                .rm(
-                  p.join(
-                    app.getPath("userData"),
-                    "updates",
-                    "typetop-" + app.getVersion() + "-setup.exe",
-                  ),
-                  { force: true },
-                )
-                .catch(() => {}),
-            5000,
-          );
-        }
-        delete state.updateAttempt;
-        save();
-      } else if (task === "--tray-check" || nextCheck <= Date.now()) check();
+      if (task === "--tray-check" || nextCheck <= Date.now()) check();
       // Keep the persisted daily deadline across tray wakes and restarts.
       state.nextCheck = nextCheck;
       save();
       ready = true;
       nap = setInterval(() => {
         if (!sleeping && !installing && nextCheck <= Date.now()) check();
-        sleep();
+
       }, 2000);
     })
     .catch((e) => {
       dialog.showErrorBox("typetop", e.message);
       app.exit(1);
     });
-  app.on("window-all-closed", () => {
-    if (!prefs.tray) app.quit();
-  });
+  app.on("window-all-closed", () => {});
   return action;
 };

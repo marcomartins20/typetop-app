@@ -66,13 +66,7 @@ function windows(dir, cache, items) {
         .map(key),
     );
   if (!wanted.size) return { system, index: cache, managed: null };
-  const lines = require("child_process")
-    .execFileSync(p.join(__dirname, "profile.exe"), ["/fonts"], {
-      windowsHide: true,
-      encoding: "utf8",
-      maxBuffer: 8000000,
-    })
-    .split(/\r?\n/);
+  const lines=require("./mac-fonts.cjs").inventory();
   const managed = lines
     .filter((file) => file.toLowerCase().startsWith(dir.toLowerCase() + p.sep))
     .map((file) => p.basename(file).slice(7, 71));

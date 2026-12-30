@@ -112,7 +112,7 @@ else
     }
     visit(root);
     for (const dir of state.folders) visit(dir, dir);
-    const activationDir = p.join(p.dirname(root), "profile", "activated");
+    const activationDir = require("./mac-fonts.cjs").folder;
     const activePaths = new Map();
     if (state.installed && fs.existsSync(activationDir))
       for (const entry of fs.readdirSync(activationDir, {
@@ -173,7 +173,7 @@ else
     const seen = {};
     for (const [id, f] of Object.entries(next)) seen[id] = cache[f.path];
     const { system, index, managed } = require("./versions.cjs").windows(
-      p.join(p.dirname(root), "profile", "activated"),
+      require("./mac-fonts.cjs").folder,
       state.windowsCache || {},
       seen,
     );

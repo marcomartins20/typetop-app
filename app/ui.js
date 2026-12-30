@@ -90,7 +90,7 @@ function updateStatus(note) {
     live.textContent = note;
     live.className = note.startsWith("New version") ? "notice upgrade" :
       note.startsWith("Up to date") ? "notice latest" : "";
-    $("#installUpdate").hidden = !note.startsWith("New version");
+
   }
   b.hidden = !note?.startsWith("New version ");
   b.title = note || "Check for updates";
@@ -184,7 +184,7 @@ for (const op of ["watch", "files", "import"])
     const b = btn($("#links"), "", () => call("browse", i));
     brand(b, i);
     b.append(name);
-    el(b, "i", "\uE8A7");
+    el(b, "i", "\uE0B9");
     b.title = "Browse " + name;
   },
 );
@@ -196,11 +196,11 @@ $("#panel").onclick = () => {
 };
 document.addEventListener("keydown", (e) => {
   if ($("dialog").open) return;
-  if (e.ctrlKey && e.key.toLowerCase() === "f") {
+  if (e.metaKey && e.key.toLowerCase() === "f") {
     e.preventDefault();
     $("#q").select();
   }
-  if (e.ctrlKey && e.key === ",") {
+  if (e.metaKey && e.key === ",") {
     e.preventDefault();
     settings();
   }
@@ -212,6 +212,7 @@ document.addEventListener("keydown", (e) => {
 $("#googleWebsite").onclick = () => call("browse", 0);
 $("#googleLicense").onclick = () => call("browse", "google-license");
 $("#googleTerms").onclick = () => call("browse", "google-terms");
+tip.settings(()=>settings());
 $("#cloud").onclick = () => settings();
 $("#syncstate").onclick = () => settings("Cloud sync");
 async function showLegal(key) {
@@ -227,16 +228,16 @@ async function showLegal(key) {
 }
 $("#closeLegal").onclick = () => $("#legal").close();
 function resetPage() {
-  const box = popup("Reset typetop on this PC");
+  const box = popup("Reset typetop on this Mac");
   el(box, "h3", "Reset app preferences");
-  el(box, "p", "Restore default settings and turn off Start with Windows. Keep your library and sync settings unless you choose to delete them below.");
+  el(box, "p", "Restore default settings and turn off Start with macOS. Keep your library and sync settings unless you choose to delete them below.");
   const option = el(box, "label");
   option.className = "switch";
   el(option, "span", "Delete the entire local database");
   const wipe = el(option, "input");
   wipe.type = "checkbox";
   wipe.id = "eraseDatabase";
-  el(box, "p", "Deleting the database permanently removes local fonts, tags, favorites, watched folder settings, catalogs, logs and caches for this Windows user. It also removes font registrations for this installation.");
+  el(box, "p", "Deleting the database permanently removes local fonts, tags, favorites, watched folder settings, catalogs, logs and caches for this macOS user. It also removes font registrations for this installation.");
   el(box, "p", "External originals, backups and cloud data stay intact. Back up local-only files first.");
   const label = el(box, "label", "Type RESET to continue");
   label.htmlFor = "confirmReset";
@@ -265,7 +266,7 @@ async function settings(tab = "General") {
   tabs.hidden = false;
   if (previous && previous !== tab) enterPanel(c);
   tabs.replaceChildren();
-  for (const [name,code] of Object.entries({"General":"E713","Cloud sync":"E753","Updates":"E895","Privacy & terms":"E72E"})) {
+  for (const [name,code] of Object.entries({"General":"E154","Cloud sync":"E088","Updates":"E0B2","Privacy & terms":"E10B"})) {
     const button=btn(tabs,name,()=>settings(name));
     button.dataset.icon=String.fromCodePoint(parseInt(code,16));
     button.classList.toggle("on",name===tab);
@@ -310,10 +311,10 @@ async function settings(tab = "General") {
     login.disabled = true;
     login.classList.add("disabled-login");
     el(c, "h3", "Startup and background");
-    toggle("login", "Start with Windows");
+    toggle("login", "Start with macOS");
     toggle(
       "tray",
-      "Keep typetop in the system tray",
+      "Show typetop in the menu bar",
       "Close the window to release memory and keep folders in sync.",
     );
     el(c, "h3", "Font activation");
@@ -323,13 +324,13 @@ async function settings(tab = "General") {
       "Applies to TTF and OTF files. Conflicting versions require approval.",
     );
     setting(
-      "Windows font inventory",
+      "macOS font inventory",
       "Check for changes to installed fonts. You can also press F5.",
       "Rescan",
       async () => {
         await update("rescan");
         $("dialog").close();
-        toast("Windows fonts checked");
+        toast("macOS fonts checked");
       },
     );
     const adobe=el(c,"h3","Adobe apps");
@@ -344,7 +345,7 @@ async function settings(tab = "General") {
     toggle(
       "photoshop",
       "Restore missing fonts",
-      "Check active documents for missing fonts and activate exact matches in Windows. Some apps may require reopening the document.",
+      "Check active documents for missing fonts and activate exact matches in macOS. Some apps may require reopening the document.",
     );
     toggle(
       "photoshopGoogle",
@@ -380,7 +381,7 @@ async function settings(tab = "General") {
     el(c, "h3", "About");
     setting(
       "typetop " + prefs.version,
-      "Stable · Windows x64",
+      "macOS Preview",
       "Quit typetop",
       () => call("quit"),
     );
@@ -388,12 +389,12 @@ async function settings(tab = "General") {
     toggle(
       "syncWatched",
       "Sync fonts from watched folders",
-      "Only the fonts are backed up. Folder names and paths stay on this PC.",
+      "Only the fonts are backed up. Folder names and paths stay on this Mac.",
     );
     toggle(
       "automatic",
       "Sync automatically",
-      "At startup and every five minutes, including in the tray.",
+      "At startup and every five minutes, including in the background.",
     );
     el(c, "h3", "Folder backup");
     setting(
@@ -435,7 +436,7 @@ async function settings(tab = "General") {
     setting("Terms of Use", "Using typetop, licensing fonts and managing backups.", "Read terms", () => showLegal("terms"));
     el(c, "h3", "Manage your data");
     setting("Cloud sync", "Review backups and watched folders.", "Review", () => settings("Cloud sync"));
-    setting("Update checks", "Control automatic checks and installation.", "Review", () => settings("Updates"));
+    setting("Update checks", "Control release checks.", "Review", () => settings("Updates"));
     const advanced = el(c, "details");
     advanced.className = "advanced-settings";
     el(advanced, "summary", "Advanced");
@@ -446,20 +447,11 @@ async function settings(tab = "General") {
     btn(row, "Review reset", resetPage).className = "danger";
     advanced.ontoggle = () => { if (advanced.open) row.scrollIntoView?.({block:"nearest"}); };
   } else {
-    el(c, "h3", "typetop " + prefs.version + " · Stable");
+    el(c, "h3", "typetop " + prefs.version + " · Mac Preview");
     el(c, "p", "Just your type.");
     toggle("fontUpdates","Check font versions automatically","Check matching styles on Google Fonts daily while typetop is open. Choose which updates to add to your library.");
     toggle("updates", "Check GitHub daily");
-    toggle(
-      "autoUpdate",
-      "Install updates automatically and restart",
-      "Windows may request administrator approval.",
-    );
-    el(
-      c,
-      "p",
-      "Updates use the public release channel. No GitHub account is required.",
-    );
+    el(c,"p","Checks the public release channel. Install Mac releases manually.");
     const note = el(c, "p", prefs.notice || "");
     note.id = "updateResult";
     note.setAttribute("role","status");
@@ -470,25 +462,16 @@ async function settings(tab = "General") {
           ? "notice latest"
           : "");
     paint();
-    const run = async (apply) => {
-      note.className = "";
-      note.textContent = apply
-        ? "Downloading and verifying…"
-        : "Checking GitHub…";
-      install.hidden = true;
-      note.textContent = await call("updates", apply ? "apply" : "check");
+    btn(c,"Check for updates",async()=>{
+      note.textContent="Checking GitHub…";
+      note.textContent=await call("updates","check");
       paint();
-      install.hidden = !note.textContent.startsWith("New version");
-    };
-    btn(c, "Check for updates", () => run(false)).className = "primary";
-    const install = btn(c, "Install and restart", () => run(true));
-    install.id = "installUpdate";
-    install.hidden = !note.textContent.startsWith("New version");
+    }).className="primary";
     btn(c, "View releases", () => call("release"));
   }
-  const glyphs={"Startup and background":"E7E8","Font activation":"E8D2",
-    "About":"E946","Folder backup":"E8B7",
-    "Your library":"E77B","Manage your data":"E8F1"};
+  const glyphs={"Startup and background":"E140","Font activation":"E198",
+    "About":"E0F9","Folder backup":"E247",
+    "Your library":"E19F","Manage your data":"E100"};
   for(const heading of c.querySelectorAll("h3")) {
     const code=glyphs[heading.textContent];
     if(code) ico(heading,code);
@@ -537,7 +520,7 @@ $("#addWebsite").onclick = () => {
   el(
     c,
     "p",
-    "Save a personal shortcut on this PC. It opens in your browser and never receives searches from typetop.",
+    "Save a personal shortcut on this Mac. It opens in your browser and never receives searches from typetop.",
   );
   const input = el(c, "input");
   input.type = "url";
@@ -556,7 +539,7 @@ $("#addWebsite").onclick = () => {
       $("dialog").close();
       $("#q").value = "";
       render();
-      toast("Website saved on this PC");
+      toast("Website saved on this Mac");
     } catch (e) {
       note.textContent = String(e.message).replace(
         /^Error invoking remote method.*?Error: /,
@@ -588,7 +571,7 @@ $("#addCatalog").onclick = () => {
   el(
     c,
     "p",
-    "Only the index is saved on this PC. It is not synced. Review the source and license before downloading a font.",
+    "Only the index is saved on this Mac. It is not synced. Review the source and license before downloading a font.",
   );
   const input = el(c, "input");
   input.placeholder = "https://example.org/fonts.json";
@@ -609,7 +592,7 @@ $("#clearCatalog").onclick = () => {
   el(
     c,
     "p",
-    "This removes the imported indexes from this PC. Fonts already added to your library will stay.",
+    "This removes the imported indexes from this Mac. Fonts already added to your library will stay.",
   );
   btn(c, "Cancel", () => $("dialog").close());
   btn(c, "Clear catalogs", async () => {
@@ -695,7 +678,7 @@ function familyActions(parent, name, individual) {
     if (!faces.length) return;
     const box = popup(deletion ? label + " · " + name : name);
     el(box, "p", (individual ? [individual.style,individual.version].filter(Boolean).join(" · ") : faces.length + " files across all styles and versions") + " · " +
-      faces.length + " on this PC");
+      faces.length + " on this Mac");
     const menu = el(box,"div");
     menu.className = "familyActions";
     function option(label,icon,enabled,action,description,danger=false) {
@@ -714,11 +697,11 @@ function familyActions(parent, name, individual) {
     const styleKey = f => key(f.postscript || f.name+"-"+f.style);
     const keys = new Map();
     for (const f of supported) keys.set(styleKey(f),(keys.get(styleKey(f))||0)+1);
-    if (!deletion) option("Check for updates","E72C",true,()=>checkFontUpdates(faces),
+    if (!deletion) option("Check for updates","E145",true,()=>checkFontUpdates(faces),
       "Compare versions in your library and Google Fonts. No automatic changes.");
     if (!deletion) for (const on of [true,false]) {
       const rows = supported.filter(f => !!f.active!==on && (!on || keys.get(styleKey(f))===1));
-      option(on?"Activate family":"Deactivate family",on?"E73E":"E711",rows.length,
+      option(on?"Activate family":"Deactivate family",on?"E06C":"E1B2",rows.length,
         ()=>update("group",rows.map(f=>f.id),on),
         on ? "Choose conflicting versions individually." : "Only affects fonts managed by typetop.");
     }
@@ -735,15 +718,15 @@ function familyActions(parent, name, individual) {
       status().catch(()=>{});
       toast(name+" removed");
     };
-    option("Delete everywhere…","E74D",true,()=>remove("everywhere"),
+    option("Delete everywhere…","E18E",true,()=>remove("everywhere"),
       individual ? "Only this style and version. Review all copies before deleting." : "Review all versions, watched originals and connected backups before deleting.",true);
   }
   if (!individual) {
-    const more=iconButton(parent,"Family actions · "+name,"E712",()=>show(false));
+    const more=iconButton(parent,"Family actions · "+name,"E0B6",()=>show(false));
     more.classList.add("familyMore");
     more.setAttribute("aria-haspopup","dialog");
   }
-  const button=iconButton(parent,label+" · "+name,"E74D",()=>show(true));
+  const button=iconButton(parent,label+" · "+name,"E18E",()=>show(true));
   button.title=label+" · "+name+(individual?" "+individual.style:"");
   button.classList.add("deleteVisible");
   button.setAttribute("aria-haspopup","dialog");
@@ -903,7 +886,7 @@ async function details(f) {
     c,
     "p",
     f.activationOnly
-      ? "Active Windows copy · " + f.ext.slice(1).toUpperCase()
+      ? "Active macOS copy · " + f.ext.slice(1).toUpperCase()
       : f.folders.length
         ? f.path
         : "Local library · " + f.ext.slice(1).toUpperCase(),
@@ -927,7 +910,7 @@ async function details(f) {
     el(row,"span",value).title=full||value;
   };
   infoRow("Library",(f.postscript||f.name)+(f.active?" · Active":""),f.version);
-  infoRow(previous && !previous.external?"Active in typetop":"Windows",
+  infoRow(previous && !previous.external?"Active in typetop":"macOS",
     previous ? (previous.exact?"Identical file":short(previous.version)+(previous.newer?" · Newer in library":" · Different file"))
     : f.active?"Active":"No matching file installed",previous?.version);
   if (previous && !previous.external && !f.active)
@@ -938,7 +921,7 @@ async function details(f) {
   if (f.origin) el(c, "p", f.origin + " · " + f.license);
   const actions=el(c,"div");actions.className="versionMarks";
   btn(actions, "Show in folder", () => call("show", f.id));
-  const check = btn(actions, "Check Windows and Adobe apps", async () => {
+  const check = btn(actions, "Check macOS and Adobe apps", async () => {
     check.disabled = true;
     result.textContent = "Checking…";
     try {
@@ -1105,7 +1088,7 @@ function renderSites(filter) {
       " of " +
       imported.length +
       " selected · When on, Find online sends submitted family names to the selected websites."
-    : "Import a JSON website list to include more sources in Find online. Lists stay on this PC.";
+    : "Import a JSON website list to include more sources in Find online. Lists stay on this Mac.";
   if (imported.length) {
     const heading = el(a, "div");
     heading.className = "siteGroup listHeading";
@@ -1113,7 +1096,7 @@ function renderSites(filter) {
     const save = btn(heading, "Export JSON", async () => {
       if (await call("directoryExport")) toast("Website list exported");
     });
-    ico(save, "E74E");
+    ico(save, "E14D");
     for (const entry of imported) {
       const host = new URL(entry.url).hostname;
       if (!(entry.name + " " + host).toLowerCase().includes(filter)) continue;
@@ -1121,7 +1104,7 @@ function renderSites(filter) {
       row.className = "personalSite importedSite";
       const open = btn(row, "", () => call("directoryOpen", entry.url));
       open.title = "Open " + host + " in your browser";
-      ico(open, "E8A7");
+      ico(open, "E0B9");
       const cap = el(open, "span", entry.name);
       el(cap, "small", host);
       const change = async (value) => {
@@ -1146,7 +1129,7 @@ function renderSites(filter) {
           checkbox.disabled = false;
         }
       };
-      const remove = iconButton(row, "Remove " + host, "E74D", () =>
+      const remove = iconButton(row, "Remove " + host, "E18E", () =>
         change("remove"),
       );
       remove.className = "forgetSite";
@@ -1166,10 +1149,10 @@ function renderSites(filter) {
       row.className = "personalSite";
       const open = btn(row, "", () => call("siteOpen", url));
       open.title = url;
-      ico(open, "E774");
+      ico(open, "E0E8");
       const caption = el(open, "span", new URL(url).hostname);
       el(caption, "small", new URL(url).pathname);
-      const del = iconButton(row, "Remove website", "E74D", async () => {
+      const del = iconButton(row, "Remove website", "E18E", async () => {
         personalSites = await call("siteEdit", "remove", url);
         render();
         toast("Website removed");
@@ -1193,7 +1176,7 @@ function renderSites(filter) {
       brand(b, i);
       const cap = el(b, "span", caption);
       el(cap, "small", host.replace(/^www\./, ""));
-      el(b, "i", "\uE8A7");
+      el(b, "i", "\uE0B9");
       b.title = "Open " + host;
     }
   }
@@ -1760,7 +1743,7 @@ function folderMenu(button,name,event) {
     menu.remove();
     confirmUnwatch(name);
   });
-  ico(remove,"E74D");
+  ico(remove,"E18E");
   menu.addEventListener("toggle",e=>{if(e.newState==="closed") menu.remove();});
   menu.showPopover();
   const bounds=button.getBoundingClientRect();
@@ -1825,11 +1808,11 @@ function render() {
   $("#folders").replaceChildren();
 
   for (const tag of new Set(data.fonts.flatMap(collections)))
-    sideEntry("#tags", tag, tag, "tag", "E8EC");
+    sideEntry("#tags", tag, tag, "tag", "E17F");
   if (!$("#tags").children.length)
     el($("#tags"), "p", "Add a collection in Details");
   for (const dir of data.folders)
-    sideEntry("#folders", dir.split(/[\\/]/).pop(), dir, "folder", "E8B7");
+    sideEntry("#folders", dir.split(/[\\/]/).pop(), dir, "folder", "E247");
   $("#discover").hidden = mode !== "" || page !== "Library";
   $("#files").hidden = $("#import").hidden =
     catalog || sites;
@@ -2009,7 +1992,7 @@ function render() {
       render();
       $("main").scrollTop = previousScroll;
     });
-    ico(back, "E72B");
+    ico(back, "E048");
     const faces = families.get(family.toLowerCase().normalize("NFC")) || [];
     familyActions($("#status"),family);
     btn($("#status"),"Check for updates",()=>checkFontUpdates(data.fonts.filter(f=>keyOf(f)===family.normalize("NFC").toLowerCase())));
@@ -2038,7 +2021,7 @@ function render() {
           render();
         },
       );
-      if (on) ico(b, "E8B7");
+      if (on) ico(b, "E247");
       b.classList.toggle("primary", onlyActive === on);
     }
   }
@@ -2085,7 +2068,7 @@ function render() {
     const filtered = !!(w || d || h || l || query);
     const box = el(a, "div");
     box.className = "empty";
-    ico(box, filtered ? "E721" : catalog ? "E8F1" : "E8D2");
+    ico(box, filtered ? "E151" : catalog ? "E100" : "E198");
     el(
       box,
       "h2",
@@ -2113,7 +2096,7 @@ function render() {
             : page === "Favorites"
               ? "Use the heart on a font to save it here."
               : page === "Active"
-                ? "Turn on a font in your library to make it available in Windows."
+                ? "Turn on a font in your library to make it available in macOS."
                 : "Add font files, choose a folder or browse the Google Fonts catalog.",
     );
     btn(
@@ -2218,7 +2201,7 @@ function render() {
           " active",
         open,
       );
-      ico(b, "E8B7");
+      ico(b, "E247");
       b.title = "Open " + f.name;
       familyActions(row,f.name);
       title.classList.add("familyLink");
@@ -2240,7 +2223,7 @@ function render() {
     if (f.license) badge(f.license);
     if ((!f.active && f.conflict?.external) || f.conflict?.exact)
       badge(
-        f.conflict.exact ? "Installed in Windows" : "Windows version differs",
+        f.conflict.exact ? "Installed in macOS" : "macOS version differs",
       );
     else if (!f.active && f.conflict && !f.updateAvailable)
       badge("Another version active");
@@ -2260,10 +2243,10 @@ function render() {
         } finally {
           b.disabled = false;
           b.textContent = "Add";
-          ico(b, "E710");
+          ico(b, "E13D");
         }
       });
-      ico(b, "E710");
+      ico(b, "E13D");
       if(knownFamilies.has(normalized(f.name))) versionButton(b,title,
         ()=>call("reviewDownload",{provider:isSource?5:0,id:isSource?f.id:f.name,style:sel.value}),
         token=>update("acceptDownload",token),f.name,sel);
@@ -2275,11 +2258,11 @@ function render() {
       const fav = iconButton(
         row,
         f.favorite ? "Remove favorite" : "Add favorite",
-        f.favorite ? "EB52" : "EB51",
+        f.favorite ? "E176" : "E176",
         () => update("edit", f.id, { ...f, favorite: !f.favorite }),
       );
       fav.classList.toggle("favorite", !!f.favorite);
-      const cmp = iconButton(row, "Compare", "E8AB", () => {
+      const cmp = iconButton(row, "Compare", "E098", () => {
         if (compare.has(f.id)) compare.delete(f.id);
         else compare.add(f.id);
         render();

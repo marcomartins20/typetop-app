@@ -3,7 +3,7 @@ async function missing(run) {
   const sources=[["Photoshop","/missing"],["Illustrator","/missing-ai"],["InDesign","/missing-id"]];
   const results=await Promise.all(sources.map(async ([name,flag])=>{
     try {
-      const {stdout}=await run(p.join(__dirname,"font-check.exe"),[flag],{windowsHide:true,timeout:14000});
+      const stdout=await require("./adobe.cjs").missing(run,name);
       const result=stdout.trim();
       if(result==="NO_APP" || result==="NO_DOCUMENT") return null;
       if(/^(OK|PARTIAL):/.test(result)) {

@@ -23,7 +23,7 @@
   --shadow: 0 1px 2px #00000006;
   --side: 228px;
   --pad: clamp(20px, 2.6vw, 36px);
-  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font: -apple-system, system-ui, sans-serif;
   --color: #222;
   --bg: #fff;
 }
@@ -154,8 +154,7 @@ i {
   display: inline-flex;
   justify-content: center;
   font:
-    16px/1 "Segoe Fluent Icons",
-    "Segoe MDL2 Assets";
+    16px/1 MacIcons;
   width: 18px;
   flex-shrink: 0;
   pointer-events: none;
@@ -348,7 +347,7 @@ h4 {
 }
 h1,
 h2 {
-  font-family: "Segoe UI Variable Display", var(--font);
+  font-family: -apple-system, system-ui, sans-serif;
   font-weight: 600;
   margin-right: auto;
   line-height: 1.28;
@@ -1039,7 +1038,7 @@ article.grid.sites {
 
 .wordmark,
 #intro b {
-  font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  font-family: -apple-system, system-ui, sans-serif;
   font-weight: 750;
   letter-spacing: -0.055em;
   font-size: 19px;
@@ -1784,7 +1783,7 @@ button.fontUpgrade:hover, #content button.fontUpgrade:hover, #status button.font
   content:""; background:url("tiptop.svg") center/contain no-repeat;
 }
 .preferences #tabs button::before {
-  content:attr(data-icon) / ""; font:16px/1 "Segoe Fluent Icons","Segoe MDL2 Assets";
+  content:attr(data-icon) / ""; font:16px/1 MacIcons;
   color:var(--muted);
 }
 .preferences #tabs button { display:inline-flex; gap:8px; align-items:center; justify-content:center; }
@@ -1835,3 +1834,14 @@ main > header.catalog-header::before {
 .missingNames { width:100%; min-height:130px; resize:vertical; border-radius:6px; background:var(--field); color:var(--text); border:1px solid var(--outline); padding:12px; font:inherit; }
 
 #content .setting button.disabled-login:disabled { filter: grayscale(1); opacity: .55; cursor: not-allowed; }
+
+@font-face {font-family:MacIcons;src:url('lucide.woff2') format('woff2')}
+#titlebar {padding-left:88px;border-bottom:1px solid var(--line)}
+#search {border-radius:10px}
+#search input {border-radius:10px}
+aside button {border-radius:7px}
+button,input,select {font-family:var(--font)}
+#titlebar #slogan {display:none}
+@media(max-width:980px){#titlebar .wordmark,#titlebar #version,#titlebar img{display:none}}
+@media(min-width:981px) and (max-width:1180px){#titlebar #version{display:none}}
+:root {--accent:AccentColor;--selected:color-mix(in srgb,AccentColor 14%,transparent)}

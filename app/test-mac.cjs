@@ -1,0 +1,27 @@
+const test=require("node:test"),assert=require("node:assert/strict");
+const fs=require("node:fs"),p=require("node:path"),os=require("node:os");
+test("Mac font copies, duplicate activation, inventory, integrity and reset",t=>{
+ const home=fs.mkdtempSync(p.join(os.tmpdir(),"typetop-mac-"));
+ t.after(()=>fs.rmSync(home,{recursive:true,force:true}));
+ t.mock.method(os,"homedir",()=>home);
+ const api=require("./mac-fonts.cjs");
+ assert.equal(api.folder,p.join(home,"Library","Fonts","typetop"));
+ const path=p.join(home,"sample.ttf"),id=require("crypto").createHash("sha256").update("sample").digest("hex");
+ fs.writeFileSync(path,"sample");
+ const f={id,path,ext:".ttf"};
+ assert.throws(()=>api.install({...f,id:"../bad"},true));
+ assert.equal(api.install(f,true),"active");
+ api.install(f,true);
+ const dst=p.join(api.folder,"tiptop-"+id+".ttf");
+ assert.ok(api.inventory().includes(dst));
+ fs.writeFileSync(dst,"foreign");
+ assert.throws(()=>api.install(f,false));
+ fs.writeFileSync(dst,"sample");
+ api.install(f,false);
+ assert.ok(!fs.existsSync(dst));
+ api.install(f,true);
+ const foreign=p.join(api.folder,"other.ttf");
+ fs.writeFileSync(foreign,"unrelated");
+ api.clear();
+ assert.ok(!fs.existsSync(dst)&&fs.existsSync(foreign)&&fs.existsSync(path));
+});

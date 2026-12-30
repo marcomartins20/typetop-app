@@ -2,11 +2,11 @@
 
 typetop — Font Manager · Version 0.6.1 · 30 December 2026
 
-These terms cover the Windows app and its optional update service. Read them before you install or use typetop. If you do not agree, cancel setup or stop using the app. You can read the Privacy Policy.
+These terms cover the macOS app and its optional update service. Read them before you install or use typetop. If you do not agree, cancel setup or stop using the app. You can read the Privacy Policy.
 
 ## Using typetop
 
-You may install and use this version at no charge on Windows computers you are entitled to manage, including for professional work. You can share the official download link and the complete, unchanged installer. Do not distribute a working installation folder. It may contain private files.
+You may install and use this version at no charge on macOS computers you are entitled to manage, including for professional work. You can share the official download link and the complete, unchanged installer. Do not distribute a working installation folder. It may contain private files.
 
 You retain your rights in your library and projects. The app’s code, branding and included assets remain the property of their respective rights holders. Open-source components are governed by their own licenses. These terms do not limit permissions those licenses grant.
 
@@ -18,13 +18,13 @@ Use only files, websites, catalogs and folders you trust and are entitled to acc
 
 ## Backups and changes to files
 
-Activating fonts makes them available to other applications under your Windows profile. Replacing or deactivating a font can change how a project looks. Review font versions and keep backups before making changes.
+Activating fonts makes them available to other applications under your macOS profile. Replacing or deactivating a font can change how a project looks. Review font versions and keep backups before making changes.
 
 If you enable synchronization, files and library changes may be copied between locations while the app runs in the background. Review the destination and permissions before connecting it. Deleting a synchronized file can affect other copies. A backup or version history may still retain earlier copies. Keep an independent backup of important work.
 
 ## Updates and support
 
-Update checks use the public GitHub release channel. You can change update settings in Settings → Updates. If you enable automatic installation, the app may restart and Windows may ask for administrator approval. Features, provider support and availability may change over time.
+Update checks use the public GitHub release channel. You can change update settings in Settings → Updates. This Mac preview uses manual installation. Features, provider support and availability may change over time.
 
 ## Ending use
 

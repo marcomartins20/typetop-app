@@ -4,11 +4,11 @@ typetop — Font Manager · Version 0.6.1 · 30 December 2026
 
 You can organize local fonts without an account. Online catalog requests, update checks and backups are separate features. This version does not include advertising or an analytics SDK. This version has no account service.
 
-## What stays on this PC
+## What stays on this Mac
 
-typetop stores your library, font metadata, favorites, collections, folder paths, preferences, imported lists, caches and any downloaded fonts in your Windows profile’s data folder inside the installation directory. The app reads font information from folders you select and checks the Windows font inventory. Watched folders can be scanned while typetop is in the system tray.
+typetop stores your library, font metadata, favorites, collections, folder paths, preferences, imported lists, caches and any downloaded fonts in ~/Library/Application Support/typetop. Activated copies are stored in ~/Library/Fonts/typetop. The app reads font information from folders you select and checks the macOS font inventory. Watched folders can be scanned while typetop is in the background.
 
-Windows maintains font registrations, optional startup entries and shortcuts. Activation can make a font available to other applications using the same Windows account. Someone with access to that Windows profile may be able to read downloaded files. Use separate Windows accounts on shared computers.
+macOS maintains font registrations, optional startup entries and shortcuts. Activation can make a font available to other applications using the same macOS account. Someone with access to that macOS profile may be able to read downloaded files. Use separate macOS accounts on shared computers.
 
 ## Fonts, search and websites
 
@@ -24,6 +24,8 @@ Folder backup copies font files, favorites and collection data to a destination 
 
 If you enable missing font recovery, typetop checks the active Photoshop, Illustrator and InDesign documents locally for font names. You can also enter PostScript names manually. It may request a matching font from Google Fonts if enabled. It does not send document text or artwork. Use Settings to turn off background monitoring and online fallback.
 
+Adobe checks use Apple Events to inspect font names in open documents when requested. Allow Automation access to use these checks.
+
 ## Updates and service providers
 
 By default, typetop checks GitHub for updates. GitHub and its delivery services receive your IP address and ordinary request details when the app checks or downloads a release. Public updates do not need a GitHub account. Adjust these options under Settings → Updates.
@@ -32,9 +34,9 @@ By default, typetop checks GitHub for updates. GitHub and its delivery services 
 
 Delete locally keeps a verified cloud copy. Delete everywhere removes the selected files from connected libraries. Both can permanently delete matching originals in watched folders listed in the confirmation. Other devices can upload their remaining copies again.
 
-Local files remain until you remove them. Uninstalling keeps the library by default. You can choose to remove local data and font registrations for your Windows account.
+Local files remain until you remove them. Uninstalling keeps the library by default. You can choose to remove local data and font registrations for your macOS account.
 
-To start over, open Settings → Privacy & terms → Advanced → Review reset. The default reset restores app preferences. Selecting the database deletion option clears this installation’s local library, connections, and cached data for the current Windows user. It removes font registrations managed by this installation and disables automatic startup. It does not delete external source files or external backups. Keep a separate copy of anything you need before resetting.
+To start over, open Settings → Privacy & terms → Advanced → Review reset. The default reset restores app preferences. Selecting the database deletion option clears this installation’s local library, connections, and cached data for the current macOS user. It removes font registrations managed by this installation and disables automatic startup. It does not delete external source files or external backups. Keep a separate copy of anything you need before resetting.
 
 ## Your choices and rights
 
