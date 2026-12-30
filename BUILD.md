@@ -5,6 +5,7 @@ Use Windows x64 with Node.js 24 or 26, npm, PowerShell and the .NET Framework 4.
 ```powershell
 Set-Location app
 npm ci
+node node_modules/electron/install.js
 Copy-Item accounts.example.json accounts.json
 node --test test-*.cjs
 .\build.ps1
