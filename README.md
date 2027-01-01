@@ -1,7 +1,8 @@
 ![typetop — Just your type. Font Manager for Windows x64. macOS coming soon.](cover.png)
 
 <p align="center">
-  <a href="https://github.com/marcomartins20/typetop-app/releases/latest"><strong>Get the latest release for Windows x64</strong></a>
+  <a href="https://github.com/marcomartins20/typetop-app/releases/download/v0.6.1/typetop-0.6.1-setup.exe"><strong>Download typetop 0.6.1 for Windows x64</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/marcomartins20/typetop-app/releases/tag/v0.6.1">Release notes</a>
   &nbsp; · &nbsp; <a href="#take-a-tour">Screenshots</a>
   &nbsp; · &nbsp; <a href="#install-and-update">Installation</a>
   &nbsp; · &nbsp; <a href="CATALOGS.md">Catalog guide</a>
@@ -9,13 +10,11 @@
 
 # typetop — Font Manager
 
-[Windows source](app/) · [Build guide](BUILD.md) · [Privacy](PRIVACY.md)
+[Windows source](app/) · [Build guide](BUILD.md) · [Privacy](PRIVACY.md) · [SHA-256](SHA256SUMS.txt)
 
 **Upgrading from tiptop?** Close the tray app and install this build manually once. Back up your local files first. This build retains the existing Windows profile. Download any online-only fonts before switching.
 
 Type a line of copy once and compare it across your library. Keep the fonts you need active in Windows, group families by project and check for newer styles without changing the version a project already uses. Your local library works offline, without an account.
-
-**[Download typetop 0.6.1](https://github.com/marcomartins20/typetop-app/releases/download/v0.6.1/typetop-0.6.1-setup.exe)** · [Release notes](https://github.com/marcomartins20/typetop-app/releases/tag/v0.6.1) · [SHA-256](SHA256SUMS.txt)
 
 [![The typetop library previews Letters from Lisbon in several typefaces](screenshots/library.png)](screenshots/library.png)
 
@@ -58,7 +57,7 @@ Imported website searches and local catalog matching are off by default. Website
 
 ## Install and update
 
-1. Open the [latest stable release](https://github.com/marcomartins20/typetop-app/releases/latest) and download the **setup.exe** file under **Assets**.
+1. [Download the typetop 0.6.1 installer for Windows x64](https://github.com/marcomartins20/typetop-app/releases/download/v0.6.1/typetop-0.6.1-setup.exe).
 2. Run the installer and select a parent folder on a local NTFS drive. The default destination is `C:\Program Files\typetop - Font Manager`.
 3. Review the destination and approve the Windows administrator prompt. Setup installs typetop for all users. Each Windows user has a separate library inside the installation folder.
 
