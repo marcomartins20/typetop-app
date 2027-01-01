@@ -1,4 +1,4 @@
-![typetop — Just your type. Font Manager for Windows x64](cover.png)
+![typetop — Just your type. Font Manager for Windows x64. macOS coming soon.](cover.png)
 
 <p align="center">
   <a href="https://github.com/marcomartins20/typetop-app/releases/latest"><strong>Get the latest release for Windows x64</strong></a>

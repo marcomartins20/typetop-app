@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="370" viewBox="0 0 1440 370" role="img" aria-labelledby="name description">
   <title id="name">typetop — Just your type.</title>
-  <desc id="description">Font Manager for Windows.</desc>
+  <desc id="description">Font Manager for Windows x64. macOS coming soon.</desc>
   <defs>
     <linearGradient id="background" x2="1" y2=".14"><stop stop-color="#161420"/><stop offset=".48" stop-color="#201942"/><stop offset="1" stop-color="#5035a2"/></linearGradient>
     <linearGradient id="mark" x2=".8" y2="1"><stop stop-color="#6350ee"/><stop offset="1" stop-color="#241955"/></linearGradient>
@@ -27,8 +27,10 @@
     </g>
     <g font-family="Segoe UI, Arial, sans-serif">
       <text x="214" y="153" font-size="100" font-weight="700" letter-spacing="-5" fill="#fff">typetop</text>
-      <text x="80" y="254" font-size="54" font-weight="500" letter-spacing="-1.7" fill="#f6f5ff">Just your type.</text>
-      <text x="84" y="311" font-size="23" letter-spacing=".35" fill="#cdc9e6">Font Manager for Windows  ·  x64</text>
+      <text x="80" y="254" font-size="54" font-weight="600" letter-spacing="-1.7" fill="#f6f5ff">Just your type.</text>
+      <text x="84" y="311" font-size="23" letter-spacing=".35" fill="#cdc9e6">Font Manager for Windows x64</text>
+      <circle cx="430" cy="303" r="2.4" fill="#9388c0"/>
+      <text x="452" y="311" font-size="23" font-weight="600" letter-spacing=".35" fill="#c6ff72">macOS coming soon</text>
     </g>
   </g>
 </svg>
